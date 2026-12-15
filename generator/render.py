@@ -1,0 +1,118 @@
+import json, subprocess, sys, os, html
+HERE=os.path.dirname(os.path.abspath(__file__))
+HEAD="""<html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Jua';src:url('file://{HERE}/fonts/Jua-Regular.ttf')}
+@font-face{font-family:'NK';src:url('file://{HERE}/fonts/NotoSansKR.ttf');font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:'NK';word-break:keep-all}
+.sample{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:22px;color:#ef4444;background:#fff;padding:0 10px;border-radius:6px;font-weight:700;z-index:9}
+.foot{position:absolute;bottom:0;left:0;right:0;height:110px;display:flex;justify-content:space-between;align-items:center;padding:0 54px;font-size:30px;color:#6b7280}
+{CSS}</style></head><body>{LABEL}
+<div class="foot" style="{FS}"><span>출처: {SRC}</span><span>@nyunyu.news · {PAGE} →</span></div>
+<script src="file://{HERE}/common.js"></script></body></html>"""
+Y,B,P,G='#ffd43b','#8fd3ff','#ffb3c7','#a8e6a1'
+def M(c,f,s): return f'<span data-m="{c},{f},{s}"></span>'
+
+def fourcut(d):
+    css="""body{background:#fff6d9;font-family:'Jua';background-image:radial-gradient(#f3d98b 2px,transparent 2px);background-size:22px 22px}
+.top{height:200px;padding:30px 50px 0;display:flex;align-items:center;gap:22px}
+.badge{background:#ff5a5f;color:#fff;font-size:38px;padding:10px 24px;border:5px solid #222;border-radius:18px;transform:rotate(-4deg);box-shadow:5px 5px 0 #222;flex:none}
+.title{font-size:58px;color:#222;line-height:1.1}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px;padding:0 44px;height:1030px}
+.p{border:6px solid #222;border-radius:14px;position:relative;overflow:hidden;box-shadow:7px 7px 0 #222}
+.bub{position:absolute;top:50px;left:30px;right:30px;background:#fff;border:5px solid #222;border-radius:32px;padding:16px 24px;font-size:38px;line-height:1.3;color:#222}
+.big{font-size:90px;color:#1d4ed8;-webkit-text-stroke:3px #222;position:absolute;top:220px;right:30px}
+.m{position:absolute;bottom:-10px;left:30px}.m2{position:absolute;bottom:-10px;right:20px}
+.cap{position:absolute;top:10px;left:12px;background:#222;color:#fff;font-size:26px;padding:2px 12px;border-radius:8px;z-index:2}"""
+    bg=['#fff','#d8f0ff','#ffe3ec','#e4f7d8']
+    cells=''
+    for i,p in enumerate(d['panels']):
+        cells+=f'<div class="p" style="background:{bg[i]}"><div class="cap">{i+1}</div><div class="bub">{p["text"]}</div>'
+        if p.get('big'): cells+=f'<div class="big">{p["big"]}</div>'
+        cells+=f'<div class="m">{M(Y,p["face"],230)}</div>'
+        if p.get('friend'): cells+=f'<div class="m2">{M(B,p["friend"],190)}</div>'
+        cells+='</div>'
+    return css,f'<div class="top"><div class="badge">{d["slot"]}</div><div class="title">{d["title"]}</div></div><div class="grid">{cells}</div>'
+
+def chat(d):
+    css=""".bg{position:absolute;inset:0;background:#c9d8e8}
+.bar{position:relative;height:150px;background:#a9bdd3;display:flex;align-items:center;padding:0 50px;gap:20px;font-size:44px;font-weight:800;color:#1f2937}
+.wrap{position:relative;padding:36px 46px}
+.date{text-align:center;margin:0 auto 30px;background:#0000001f;color:#fff;font-size:28px;padding:8px 26px;border-radius:30px;width:max-content}
+.row{display:flex;gap:18px;margin-bottom:24px;align-items:flex-start}.row.me{flex-direction:row-reverse}
+.av{width:100px;height:100px;flex:none;background:#fff;border-radius:34px;display:flex;align-items:center;justify-content:center}
+.name{font-size:28px;color:#374151;margin-bottom:8px}
+.msg{background:#fff;border-radius:6px 30px 30px 30px;padding:20px 30px;font-size:41px;line-height:1.45;max-width:720px;font-weight:500;color:#111}
+.me .msg{background:#ffe066;border-radius:30px 6px 30px 30px}.msg b{font-weight:900}
+.emo{font-size:140px;line-height:1}"""
+    rows=''; prev=None
+    for m in d['msgs']:
+        me=m['who']=='friend'
+        av=M(B if me else Y,m['face'],96) if prev!=m['who'] else ''
+        vis='' if av else 'style="visibility:hidden"'
+        name='<div class="name">뉴뉴 (뉴스봇)</div>' if (not me and prev is None) else ''
+        body=f'<div class="emo">{m["emoji"]}</div>' if 'emoji' in m else f'<div class="msg">{m["text"]}</div>'
+        rows+=f'<div class="row {"me" if me else ""}"><div class="av" {vis}>{av}</div><div>{name}{body}</div></div>'
+        prev=m['who']
+    return css,f'<div class="bg"></div><div class="bar">{M(Y,"happy",90)}오늘의 뉴스방</div><div class="wrap"><div class="date">{d["slot"]}</div>{rows}</div>'
+
+def meme(d):
+    css="""body{background:#111;color:#fff;font-family:'Jua'}
+.head{padding:70px 60px 0;text-align:center}.tag{display:inline-block;background:#ff5a5f;font-size:36px;padding:8px 24px;border-radius:12px}
+.h{font-size:88px;line-height:1.15;margin-top:30px}.h span{color:#7cd4ff}
+.scene{margin:40px 60px 0;height:600px;border-radius:30px;position:relative;overflow:hidden;border:6px solid #fff;display:flex;align-items:flex-end;justify-content:center}
+.props{position:absolute;top:30px;left:40px;font-size:110px}
+.cap{position:absolute;top:30px;right:40px;background:#fff;color:#111;border:5px solid #111;border-radius:30px;padding:12px 24px;font-size:44px;transform:rotate(4deg)}
+.sub{margin:40px 70px 0;font-family:'NK';font-size:40px;line-height:1.55;color:#d1d5db;text-align:center}.sub b{color:#fff;font-weight:900}
+.foot{color:#9ca3af}"""
+    return css,f'<div class="head"><div class="tag">{d["slot"]}</div><div class="h">{d["h1"]}<br><span>{d["h2"]}</span></div></div><div class="scene" style="background:{d["sky"]}"><div class="props">{d["props"]}</div><div class="cap">{d["cap"]}</div><div style="margin-bottom:-20px">{M(Y,d["face"],380)}</div></div><div class="sub">{d["sub"]}</div>'
+
+def anchor(d):
+    css="""body{background:#0b1a33;color:#fff}
+.tv{position:absolute;top:70px;left:50px;right:50px;height:820px;background:linear-gradient(135deg,#1e3a8a,#0f172a);border:10px solid #e5e7eb;border-radius:36px;overflow:hidden}
+.live{position:absolute;top:30px;left:30px;background:#ef4444;font-family:'Jua';font-size:38px;padding:6px 20px;border-radius:10px}
+.live:before{content:'● '}
+.screen{position:absolute;top:110px;right:40px;width:420px;height:300px;background:#fff;border-radius:20px;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Jua'}
+.screen .e{font-size:140px;line-height:1}.screen .t{font-size:44px}
+.desk{position:absolute;bottom:0;left:0;right:0;height:170px;background:#334155;border-top:8px solid #94a3b8}
+.anc{position:absolute;bottom:90px;left:70px}
+.tie{position:absolute;bottom:140px;left:220px;font-size:70px}
+.ticker{position:absolute;top:910px;left:50px;right:50px;background:#facc15;color:#111;border-radius:16px;padding:22px 34px;font-family:'Jua';font-size:58px;line-height:1.2}
+.ticker small{display:block;font-size:32px;color:#7c2d12}
+.sub{position:absolute;top:1090px;left:60px;right:60px;font-size:35px;line-height:1.55;color:#cbd5e1}.sub b{color:#fff}
+.foot{color:#94a3b8}"""
+    return css,f'<div class="tv"><div class="live">LIVE {d["slot"]}</div><div class="screen"><div class="e">{d["icon"]}</div><div class="t">{d["icon_t"]}</div></div><div class="desk"></div><div class="anc">{M(Y,"curious",300)}</div></div><div class="ticker"><small>{d.get("kicker","속보")}</small>{d["headline"]}</div><div class="sub">{d["sub"]}</div>'
+
+def quiz(d):
+    css="""body{background:#7c3aed;color:#fff;font-family:'Jua'}
+.q{position:absolute;top:70px;left:60px;right:60px;background:#fff;color:#111;border:6px solid #111;border-radius:40px;padding:50px 50px 60px;box-shadow:10px 10px 0 #111}
+.q .lab{font-size:40px;color:#7c3aed}.q .t{font-size:70px;line-height:1.25;margin-top:16px}
+.ox{position:absolute;top:560px;left:60px;right:60px;display:flex;gap:30px}
+.ox div{flex:1;height:230px;border:6px solid #111;border-radius:36px;display:flex;align-items:center;justify-content:center;font-size:170px;box-shadow:8px 8px 0 #111}
+.o{background:#22c55e}.x{background:#f1f5f9;color:#ef4444;opacity:.45}
+.ans{position:absolute;top:860px;left:60px;right:300px;background:#facc15;color:#111;border:6px solid #111;border-radius:30px;padding:30px 36px;font-family:'NK';font-size:36px;line-height:1.5;font-weight:500}
+.ans b{font-weight:900}.ans .k{font-family:'Jua';font-size:46px;display:block;margin-bottom:6px}
+.mm{position:absolute;right:30px;top:900px}
+.foot{color:#ddd6fe}"""
+    return css,f'<div class="q"><div class="lab">{d["slot"]} · O/X 퀴즈</div><div class="t">{d["q"]}</div></div><div class="ox"><div class="{"o" if d["a"]=="O" else "x"}">O</div><div class="{"o" if d["a"]=="X" else "x"}">X</div></div><div class="ans"><span class="k">정답은 {d["a"]}!</span>{d["exp"]}</div><div class="mm">{M(Y,"happy",260)}</div>'
+
+def number(d):
+    css="""body{background:#fef3c7;color:#111;font-family:'Jua'}
+.tag{position:absolute;top:80px;left:70px;background:#111;color:#fde047;font-size:36px;padding:8px 24px;border-radius:12px}
+.lab{position:absolute;top:170px;left:70px;font-size:56px}
+.n{position:absolute;top:240px;left:60px;font-size:290px;line-height:1;color:#ea580c;-webkit-text-stroke:6px #111;letter-spacing:-8px}
+.u{font-size:110px;-webkit-text-stroke:3px #111;letter-spacing:0}
+.bub{position:absolute;top:620px;left:400px;right:60px;background:#fff;border:5px solid #111;border-radius:36px;padding:26px 32px;font-size:46px;line-height:1.3}
+.mm{position:absolute;top:600px;left:60px}
+.sub{position:absolute;top:960px;left:70px;right:70px;font-family:'NK';font-size:40px;line-height:1.6}.sub b{font-weight:900;background:linear-gradient(transparent 60%,#fdba74 60%)}"""
+    return css,f'<div class="tag">{d["slot"]} · 숫자로 보는 뉴스</div><div class="lab">{d["label"]}</div><div class="n">{d["num"]}<span class="u">{d["unit"]}</span></div><div class="mm">{M(Y,d["face"],320)}</div><div class="bub">{d["bubble"]}</div><div class="sub">{d["sub"]}</div>'
+
+STYLES=dict(fourcut=fourcut,chat=chat,meme=meme,anchor=anchor,quiz=quiz,number=number)
+def render(d,out):
+    css,body=STYLES[d['style']](d)
+    h=HEAD.replace('{CSS}',css).replace('{FS}',d.get('footstyle','')).replace('{SRC}',d['source']).replace('{PAGE}',d['page']).replace('{HERE}',HERE).replace('{LABEL}',('<div class="sample">'+d['watermark']+'</div>') if d.get('watermark') else '').replace('</div>{BODY}','')
+    h=h.replace('<body>','<body>'+body,1)
+    p=out.replace('.png','.html'); open(p,'w').write(h)
+    subprocess.run(['google-chrome','--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files','--window-size=1080,1350','--virtual-time-budget=2000',f'--screenshot={out}',f'file://{p}'],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
+if __name__=='__main__':
+    for d in json.load(open(sys.argv[1])): render(d,os.path.join(sys.argv[2],d['file']))

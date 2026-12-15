@@ -1,0 +1,61 @@
+[
+ {
+  "file": "1-snow.png",
+  "style": "number",
+  "slot": "저녁 뉴스 01",
+  "label": "강원 고성 향로봉에 쌓인 눈",
+  "num": "153",
+  "unit": "cm",
+  "face": "shock",
+  "page": "1/3",
+  "source": "파이낸셜뉴스, 뉴스1",
+  "bubble": "어른 키만큼<br>눈이 쌓였대! ☃️",
+  "sub": "강원 산지에 사흘째 폭설이 내려 고성 향로봉엔 눈이 <b>153.5cm</b>나 쌓였어요. 안반데기에 갇힌 관광객 2명이 구조됐고, <b>16~17일</b>에도 또 눈 소식이 있어요."
+ },
+ {
+  "file": "2-ai.png",
+  "style": "chat",
+  "slot": "🌙 12월 15일 저녁",
+  "source": "바이라인네트워크, 톱스타뉴스",
+  "page": "2/3",
+  "msgs": [
+   {
+    "who": "bot",
+    "face": "shock",
+    "text": "📱 오늘 아침 <b>'모두의 AI'</b> 출시됐어!"
+   },
+   {
+    "who": "bot",
+    "face": "shock",
+    "text": "정부랑 <b>SKT·KT·카카오</b>가 같이 만든<br>전 국민 AI 서비스래"
+   },
+   {
+    "who": "friend",
+    "face": "curious",
+    "text": "그게 뭔데? 돈 내야 돼?"
+   },
+   {
+    "who": "bot",
+    "face": "happy",
+    "text": "기본 기능은 <b>무료</b>!<br>카톡으로 <b>기차표 예매</b>도 되고<br>SKT는 <b>전화로</b> AI한테 물어볼 수 있대"
+   },
+   {
+    "who": "friend",
+    "face": "happy",
+    "emoji": "🚄📞"
+   }
+  ]
+ },
+ {
+  "file": "3-g20.png",
+  "style": "anchor",
+  "slot": "저녁",
+  "icon": "🇺🇸🇨🇳",
+  "icon_t": "G20 · 마이애미",
+  "kicker": "국제",
+  "headline": "트럼프 vs 시진핑, G20에서 관세 신경전",
+  "source": "SBS Biz, 톱스타뉴스",
+  "page": "3/3",
+  "sub": "미국 마이애미 G20 첫날, 트럼프는 <b>관세 덕에 경제가 좋아졌다</b>고, 시진핑은 <b>보호무역에 반대</b>한다고 맞섰어요. 두 정상은 한국 시간 <b>16일 오전</b> 따로 만찬을 해요."
+ }
+]

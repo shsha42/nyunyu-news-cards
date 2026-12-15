@@ -1,0 +1,118 @@
+[
+ {
+  "file": "A-4cut.png",
+  "style": "fourcut",
+  "slot": "아침 뉴스 01",
+  "title": "기준금리 또 동결 💰",
+  "source": "한국은행, ○○경제",
+  "page": "1/6",
+  "panels": [
+   {
+    "text": "한국은행이 오늘<br>기준금리 동결했대!",
+    "face": "shock"
+   },
+   {
+    "text": "벌써 3번 연속<br>그대로야",
+    "face": "curious",
+    "big": "3.00%"
+   },
+   {
+    "text": "그럼 내 대출 이자는<br>어떻게 돼?",
+    "face": "curious",
+    "friend": "curious"
+   },
+   {
+    "text": "당분간은 큰 변화 없어!<br>가계부는 그대로 🙆",
+    "face": "happy"
+   }
+  ],
+  "watermark": "디자인 샘플 · 실제 뉴스 아님"
+ },
+ {
+  "file": "B-chat.png",
+  "style": "chat",
+  "slot": "🌙 12월 15일 저녁",
+  "source": "○○일보, △△뉴스",
+  "page": "2/6",
+  "msgs": [
+   {
+    "who": "bot",
+    "face": "shock",
+    "text": "📱 국내 첫 <b>AI 통역 이어폰</b> 오늘 출시됐대"
+   },
+   {
+    "who": "bot",
+    "face": "shock",
+    "text": "끼기만 하면 외국어가<br><b>실시간으로 한국어</b>로 들린대"
+   },
+   {
+    "who": "friend",
+    "face": "curious",
+    "text": "와 해외여행 갈 때 딱인데?<br>얼마야?"
+   },
+   {
+    "who": "bot",
+    "face": "sad",
+    "text": "<b>39만 원</b>… 좀 비싸긴 해 💸"
+   },
+   {
+    "who": "friend",
+    "face": "happy",
+    "emoji": "🎧✈️"
+   }
+  ],
+  "watermark": "디자인 샘플 · 실제 뉴스 아님"
+ },
+ {
+  "file": "C-meme.png",
+  "style": "meme",
+  "slot": "아침 뉴스 03",
+  "h1": "어젯밤 축구 본 사람들 :",
+  "h2": "(새벽 4시 기상)",
+  "sky": "linear-gradient(#1e1b4b,#4338ca)",
+  "props": "⚽🏆",
+  "cap": "이겼다아아!!",
+  "face": "happy",
+  "source": "○○스포츠",
+  "page": "3/6",
+  "sub": "축구 대표팀이 <b>2:1 역전승</b>으로 8강 진출!<br>다음 경기는 <b>금요일 밤 10시</b> ⚽",
+  "watermark": "디자인 샘플 · 실제 뉴스 아님"
+ },
+ {
+  "file": "D-anchor.png",
+  "style": "anchor",
+  "slot": "저녁",
+  "icon": "🚇",
+  "icon_t": "1,400원 → 1,550원",
+  "headline": "내년 3월부터 지하철 요금 150원 오른다",
+  "source": "서울시, ○○일보",
+  "page": "4/6",
+  "sub": "서울 지하철 기본요금이 <b>내년 3월</b>부터 오를 예정이에요. 매일 왕복하면 한 달에 <b>약 6천 원</b> 더 나가요.",
+  "watermark": "디자인 샘플 · 실제 뉴스 아님"
+ },
+ {
+  "file": "E-quiz.png",
+  "style": "quiz",
+  "slot": "아침 뉴스 05",
+  "q": "내년부터 일회용 컵을 카페에 반납하면 돈을 돌려받을 수 있다?",
+  "a": "O",
+  "source": "환경부, ○○뉴스",
+  "page": "5/6",
+  "exp": "내년 상반기부터 <b>전국 카페</b>에서 일회용 컵 보증금 <b>300원</b>을 돌려받을 수 있어요. 텀블러면 더 좋고요 ☕",
+  "watermark": "디자인 샘플 · 실제 뉴스 아님"
+ },
+ {
+  "file": "F-number.png",
+  "style": "number",
+  "slot": "저녁 뉴스 06",
+  "label": "올해 연말 해외여행 예상 인원",
+  "num": "320",
+  "unit": "만 명",
+  "face": "shock",
+  "source": "○○관광공사",
+  "page": "6/6",
+  "bubble": "역대 최대래!<br>공항 일찍 가야겠다 ✈️",
+  "sub": "연말 연휴 해외로 떠나는 사람이 <b>작년보다 15% 늘어난</b> 320만 명으로 예상돼요. 인천공항은 <b>출발 3시간 전</b> 도착을 권해요.",
+  "watermark": "디자인 샘플 · 실제 뉴스 아님"
+ }
+]
