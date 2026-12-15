@@ -5,8 +5,13 @@
 
 ## 규칙
 - "출근", "퇴근", "출퇴근" 단어 금지. 표시는 "아침 뉴스" / "저녁 뉴스".
-- 뉴스 5개, 카드 5장. 한 장에 뉴스 하나. 하루 안에서 스타일(fourcut, chat, meme, anchor, quiz, number)을 최대한 겹치지 않게, 뉴스 성격에 맞게 고른다
-  (숫자가 핵심→number, 생활정보→quiz, 화제성/가벼운 것→meme, 대화로 풀기 좋은 것→chat, 큰 속보→anchor, 흐름이 있는 것→fourcut).
+- 뉴스 5개, 카드 5장. 한 장에 뉴스 하나(예외: push 스타일은 한 장에 짧은 소식 3개, 5장 중 마지막 장에만 쓰고 이때 전체 뉴스 수는 7개가 된다).
+- 스타일 14종을 돌려 쓴다. 한 회차 안에서는 겹치지 않게, 직전 회차와도 가능하면 다르게, 뉴스 성격에 맞게 고른다.
+  - fourcut(4컷, 흐름이 있는 사건) · chat(단톡방, 대화로 풀기 좋은 것) · meme(한 컷 짤, 가볍고 화제성) · anchor(뉴스 앵커, 큰 속보)
+  - quiz(O/X, 생활 정보) · number(숫자 하나가 핵심) · timeline(날짜순 흐름, 오래 이어진 이슈) · diary(뉴뉴 일기장, 생활에 와닿는 일)
+  - push(휴대폰 알림 3개, 짧은 소식 모음) · forecast(누가 웃고 우는지, 환율·정책 영향) · receipt(영수증, 가격·숫자 여러 개)
+  - search(지금 다들 검색 중, 화제어 설명) · postit(딱 3가지만 기억해, 생활 정보) · qna(뉴뉴에게 물어봐, 어려운 경제·기술 뉴스)
+  - 각 스타일의 cards.json 필드는 `generator/samples.json`, `samples/new/samples.json`에 예시가 있다(watermark 필드는 실제 게시물에는 넣지 않는다).
 - 국내/국외 비율 고정: 매 회차 국내 뉴스 3~4개 + 국외 뉴스 1~2개. 국외 뉴스는 한국 생활(물가, 환율, 주식, 기술, 안보 등)에 영향이 큰 것으로 고른다.
 - 분야 제한 없음. 여러 언론사가 많이 다룬 이슈 위주. 직전 회차(cards/ 최신 폴더)와 같은 뉴스는 새 진전이 없으면 피한다.
 - 숫자·날짜·고유명사는 반드시 원문 기사(2곳 이상이면 더 좋음)에서 확인. 확인 안 된 내용은 쓰지 않는다. 추측·과장 금지.
@@ -17,7 +22,7 @@
 
 ## 절차
 1. 뉴스 수집: WebSearch로 "오늘 주요뉴스", "많이 본 뉴스" 등 검색 → WebFetch로 원문 확인. (news.naver.com 등은 이 환경에서 막혀 있음)
-2. 폴더 `cards/YYYY-MM-DD-morning` 또는 `-evening` 생성, `cards.json` 작성. 스키마는 `generator/samples.json` 과 `cards/2026-12-15-evening/cards.json` 참고.
+2. 폴더 `cards/YYYY-MM-DD-morning` 또는 `-evening` 생성, `cards.json` 작성. 스키마는 `generator/samples.json`, `samples/new/samples.json`, `cards/2026-12-15-evening/cards.json` 참고.
    page는 "1/5"…"5/5", slot은 "아침 뉴스 01" 식(chat 스타일은 "☀️ 12월 16일 아침" 식, anchor는 "아침"/"저녁").
 3. 렌더: `python3 generator/render.py cards/<폴더>/cards.json /tmp/out` → 각 PNG 확인 → JPEG(quality 92)로 `cards/<폴더>/`에 저장 (파일명 1-xxx.jpg … 5-xxx.jpg).
 4. `caption.txt` 작성 (`cards/2026-12-15-evening/caption.txt` 형식: 인사 한 줄, 5개 요약, 출처, "기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요", 해시태그).
