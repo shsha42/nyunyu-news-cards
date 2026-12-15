@@ -158,7 +158,71 @@ def push(d):
     ns=''.join(f'<div class="n"><div class="ic">{M(Y,x.get("face","happy"),80)}</div><div><div class="ap">뉴뉴 · {x["ago"]}</div><div class="nt">{x["title"]}</div><div class="nb">{x["body"]}</div></div></div>' for x in d["notes"])
     return css,f'<div class="clock"><div class="tm">{d["time"]}</div><div class="dt">{d["date"]} · {d["slot"]}</div></div><div class="nots">{ns}</div>'
 
-STYLES=dict(fourcut=fourcut,chat=chat,meme=meme,anchor=anchor,quiz=quiz,number=number,versus=versus,timeline=timeline,diary=diary,push=push)
+def forecast(d):
+    css="""body{background:linear-gradient(#bae6fd,#e0f2fe);font-family:'Jua'}
+.tag{position:absolute;top:70px;left:70px;background:#0369a1;color:#fff;font-size:34px;padding:6px 22px;border-radius:12px}
+.h{position:absolute;top:140px;left:70px;right:70px;font-size:66px;line-height:1.15;color:#0c4a6e}
+.board{position:absolute;top:340px;left:60px;right:60px;background:#fff;border:6px solid #0c4a6e;border-radius:30px;padding:30px 40px}
+.row{display:flex;align-items:center;gap:26px;padding:18px 0;border-bottom:3px dashed #bae6fd}.row:last-child{border:none}
+.ic{font-size:90px;width:110px;text-align:center}.who{font-size:44px;color:#0c4a6e;width:230px}
+.why{font-family:'NK';font-size:34px;line-height:1.4;color:#334155;flex:1}.why b{font-weight:900;color:#111}
+.mm{position:absolute;right:50px;bottom:120px}
+.cap{position:absolute;left:70px;bottom:150px;font-size:44px;color:#0c4a6e;background:#fff;border:5px solid #0c4a6e;border-radius:30px;padding:14px 26px}"""
+    rows=''.join(f'<div class="row"><div class="ic">{x["icon"]}</div><div class="who">{x["who"]}</div><div class="why">{x["why"]}</div></div>' for x in d["rows"])
+    return css,f'<div class="tag">{d["slot"]} · 뉴스 일기예보</div><div class="h">{d["title"]}</div><div class="board">{rows}</div><div class="cap">{d["cap"]}</div><div class="mm">{M(Y,d["face"],230)}</div>'
+
+def receipt(d):
+    css="""body{background:#334155;font-family:'NK'}
+.r{position:absolute;top:70px;left:130px;right:130px;bottom:150px;background:#fff;padding:50px 50px;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
+.st{text-align:center;font-family:'Jua';font-size:60px}.sub{text-align:center;font-size:30px;color:#6b7280;margin-top:6px}
+.hr{border-top:4px dashed #9ca3af;margin:26px 0}
+.it{display:flex;justify-content:space-between;font-size:44px;margin:30px 0}.it .p{font-weight:800}.it .up{color:#dc2626}
+.tot{display:flex;justify-content:space-between;font-family:'Jua';font-size:58px}
+.note{font-size:36px;color:#4b5563;line-height:1.55;margin-top:30px}.note b{color:#111}
+.mm{position:absolute;right:40px;bottom:130px;transform:rotate(8deg)}
+.foot{color:#cbd5e1}"""
+    its=''.join(f'<div class="it"><span>{x["name"]}</span><span class="p">{x["price"]} <span class="up">{x.get("chg","")}</span></span></div>' for x in d["items"])
+    return css,f'<div class="r"><div class="st">{d["title"]}</div><div class="sub">{d["slot"]} · 뉴뉴 영수증</div><div class="hr"></div>{its}<div class="hr"></div><div class="tot"><span>{d["total_label"]}</span><span>{d["total"]}</span></div><div class="note">{d["note"]}</div></div><div class="mm">{M(Y,d["face"],230)}</div>'
+
+def search(d):
+    css="""body{background:#f8fafc;font-family:'NK'}
+.tag{position:absolute;top:70px;left:70px;font-family:'Jua';background:#16a34a;color:#fff;font-size:34px;padding:6px 22px;border-radius:12px}
+.bar{position:absolute;top:150px;left:60px;right:60px;height:130px;background:#fff;border:6px solid #16a34a;border-radius:70px;display:flex;align-items:center;padding:0 40px;font-size:52px;font-weight:800;gap:20px;box-shadow:0 10px 0 #bbf7d0}
+.bar .q{flex:1}.bar .g{font-size:56px}
+.sg{position:absolute;top:330px;left:110px;right:110px;background:#fff;border-radius:20px;padding:20px 34px;box-shadow:0 6px 20px #0001}
+.sg div{font-size:44px;color:#475569;padding:16px 0}.sg div b{color:#111}
+.ans{position:absolute;top:760px;left:60px;right:300px;background:#dcfce7;border:5px solid #16a34a;border-radius:30px;padding:36px 40px;font-size:44px;line-height:1.55}
+.ans .k{font-family:'Jua';font-size:54px;color:#15803d;display:block;margin-bottom:6px}.ans b{font-weight:900}
+.mm{position:absolute;right:30px;top:860px}"""
+    sg=''.join(f'<div>🔍 {x}</div>' for x in d["suggest"])
+    return css,f'<div class="tag">{d["slot"]} · 지금 다들 검색 중</div><div class="bar"><span class="q">{d["query"]}</span><span class="g">🔍</span></div><div class="sg">{sg}</div><div class="ans"><span class="k">왜 화제야?</span>{d["answer"]}</div><div class="mm">{M(Y,d["face"],260)}</div>'
+
+def postit(d):
+    css="""body{background:#78350f;background-image:radial-gradient(#92400e 3px,transparent 3px);background-size:30px 30px;font-family:'Gaegu'}
+.h{position:absolute;top:60px;left:60px;right:60px;background:#fff;border-radius:14px;padding:24px 36px;font-family:'Jua';font-size:56px;color:#111;box-shadow:6px 6px 0 #0004}
+.h small{display:block;font-size:30px;color:#b45309}
+.n{position:absolute;width:440px;height:400px;padding:50px 34px 30px;font-size:50px;line-height:1.3;color:#1f2937;box-shadow:6px 8px 0 #0004}
+.n:before{content:'';position:absolute;top:-16px;left:50%;width:120px;height:40px;margin-left:-60px;background:#fff8;transform:rotate(-3deg)}
+.n b{font-family:'Jua';font-weight:normal;color:#b91c1c}
+.mm{position:absolute;right:60px;bottom:120px}
+.foot{color:#fde68a;font-family:'NK'}"""
+    pos=[('70px','300px','-3deg','#fef08a'),('560px','330px','2deg','#bbf7d0'),('90px','760px','2deg','#fbcfe8')]
+    ns=''.join(f'<div class="n" style="left:{l};top:{t};transform:rotate({r});background:{c}">{x}</div>' for x,(l,t,r,c) in zip(d["notes"],pos))
+    return css,f'<div class="h"><small>{d["slot"]} · 딱 3가지만 기억해</small>{d["title"]}</div>{ns}<div class="mm">{M(Y,d["face"],260)}</div>'
+
+def qna(d):
+    css="""body{background:#fff1f2;font-family:'NK'}
+.tag{position:absolute;top:70px;left:70px;font-family:'Jua';background:#e11d48;color:#fff;font-size:34px;padding:6px 22px;border-radius:12px}
+.h{position:absolute;top:140px;left:70px;right:70px;font-family:'Jua';font-size:64px;line-height:1.15;color:#881337}
+.qa{position:absolute;top:300px;left:60px;right:60px}
+.q{display:flex;gap:18px;align-items:center;font-family:'Jua';font-size:54px;color:#881337;margin-top:40px}
+.q span{background:#e11d48;color:#fff;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;flex:none;font-size:38px}
+.a{display:flex;gap:16px;align-items:flex-start;margin-top:12px}
+.a .av{flex:none;width:84px}.a .t{background:#fff;border:4px solid #fecdd3;border-radius:6px 26px 26px 26px;padding:22px 30px;font-size:42px;line-height:1.5}.a .t b{font-weight:900}"""
+    qa=''.join(f'<div class="q"><span>Q</span>{x["q"]}</div><div class="a"><div class="av">{M(Y,x.get("face","happy"),84)}</div><div class="t">{x["a"]}</div></div>' for x in d["items"])
+    return css,f'<div class="tag">{d["slot"]} · 뉴뉴에게 물어봐</div><div class="h">{d["title"]}</div><div class="qa">{qa}</div>'
+
+STYLES=dict(fourcut=fourcut,chat=chat,meme=meme,anchor=anchor,quiz=quiz,number=number,timeline=timeline,diary=diary,push=push,forecast=forecast,receipt=receipt,search=search,postit=postit,qna=qna)
 def render(d,out):
     css,body=STYLES[d['style']](d)
     h=HEAD.replace('{CSS}',css).replace('{FS}',d.get('footstyle','')).replace('{SRC}',d['source']).replace('{PAGE}',d['page']).replace('{HERE}',HERE).replace('{LABEL}',('<div class="sample">'+d['watermark']+'</div>') if d.get('watermark') else '').replace('</div>{BODY}','')
