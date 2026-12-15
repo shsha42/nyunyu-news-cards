@@ -4,7 +4,10 @@
 """
 import json, sys, time, glob, os, urllib.request, urllib.parse
 IG_ID = "17841459955798719"
-REPO_RAW = "https://raw.githubusercontent.com/shsha42/nyunyu-news-cards/main/"
+import subprocess
+SHA = subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
+# 커밋 SHA 주소를 써서 캐시된 옛 이미지가 올라가는 걸 막는다 (먼저 push 해야 함)
+REPO_RAW = f"https://raw.githubusercontent.com/shsha42/nyunyu-news-cards/{SHA}/"
 API = "https://graph.facebook.com/"
 
 def call(path, params=None, method="GET"):
