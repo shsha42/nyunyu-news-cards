@@ -1,6 +1,6 @@
 # 뉴뉴의 세상 탐험 (@nyunyu.news) 자동 업로드 절차
 
-매일 아침 6:00, 저녁 5:00 (KST)에 한국에서 가장 화제인 뉴스 5개를 만화 카드 5장(캐러셀)으로 인스타그램에 올린다.
+매일 아침 7:30, 저녁 6:00 (KST)에 한국에서 가장 화제인 뉴스 5개를 만화 카드 5장(캐러셀)으로 인스타그램에 올린다.
 목표: 사람들이 잠깐 보고 오늘 세상에 무슨 일이 있었는지 쉽게 아는 것. 팔로워·수익화가 목적이 아님.
 
 ## 규칙
@@ -27,5 +27,5 @@
 3. 렌더: `python3 generator/render.py cards/<폴더>/cards.json /tmp/out` → 각 PNG 확인 → JPEG(quality 92)로 `cards/<폴더>/`에 저장 (파일명 1-xxx.jpg … 5-xxx.jpg).
 4. `caption.txt` 작성 (`cards/2026-12-15-evening/caption.txt` 형식: 인사 한 줄, 5개 요약, 출처, "기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요", 해시태그).
 5. commit & push (author: shsha42 <99547300+shsha42@users.noreply.github.com>).
-6. 게시 시각(06:00 / 17:00 KST)이 안 됐으면 기다렸다가 `python3 generator/publish.py cards/<폴더>` 실행. 먼저 `--dry-run`으로 확인.
+6. 게시 시각(07:30 / 18:00 KST)이 안 됐으면 기다렸다가 `python3 generator/publish.py cards/<폴더>` 실행. 먼저 `--dry-run`으로 확인.
 7. 결과(게시 링크, 뉴스 5개 제목과 출처)를 `cards/<폴더>/RESULT.md`에 적고 push. 실패하면 원인을 적는다.
