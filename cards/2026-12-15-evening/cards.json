@@ -2,6 +2,7 @@
  {
   "file": "1-snow.png",
   "style": "number",
+  "mood": "bright",
   "slot": "저녁 뉴스 01",
   "label": "강원 고성 향로봉에 쌓인 눈",
   "num": "153",
@@ -15,6 +16,7 @@
  {
   "file": "2-ai.png",
   "style": "chat",
+  "mood": "bright",
   "slot": "🌙 12월 15일 저녁",
   "source": "바이라인네트워크, 톱스타뉴스",
   "page": "2/5",
@@ -49,6 +51,7 @@
  {
   "file": "3-g20.png",
   "style": "anchor",
+  "mood": "serious",
   "slot": "저녁",
   "icon": "🇺🇸🇨🇳",
   "icon_t": "G20 · 마이애미",
@@ -61,6 +64,7 @@
  {
   "file": "4-price.png",
   "style": "quiz",
+  "mood": "bright",
   "slot": "저녁 뉴스 04",
   "page": "4/5",
   "source": "한국은행, 신아일보",
@@ -71,6 +75,7 @@
  {
   "file": "5-hack.png",
   "style": "fourcut",
+  "mood": "serious",
   "slot": "저녁 뉴스 05",
   "title": "AI로 미국 정부 80곳 해킹 💻",
   "page": "5/5",

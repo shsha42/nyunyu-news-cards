@@ -2,6 +2,7 @@
  {
   "file": "H-timeline.png",
   "style": "timeline",
+  "mood": "serious",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "아침 뉴스 02",
   "title": "전세사기 특별법, 어디까지 왔나",
@@ -34,6 +35,7 @@
  {
   "file": "I-diary.png",
   "style": "diary",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "저녁 뉴스",
   "date": "12월 15일 월요일",
@@ -46,6 +48,7 @@
  {
   "file": "J-push.png",
   "style": "push",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "저녁 뉴스",
   "time": "17:00",
@@ -76,6 +79,7 @@
  {
   "file": "K-forecast.png",
   "style": "forecast",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "아침 뉴스 01",
   "title": "환율 1,450원 돌파, 누가 웃고 누가 울까",
@@ -104,6 +108,7 @@
  {
   "file": "L-receipt.png",
   "style": "receipt",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "저녁 뉴스 02",
   "title": "내년 1월부터 달라지는 가격",
@@ -139,6 +144,7 @@
  {
   "file": "M-search.png",
   "style": "search",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "저녁 뉴스 03",
   "query": "올해의 단어",
@@ -155,6 +161,7 @@
  {
   "file": "N-postit.png",
   "style": "postit",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "아침 뉴스 04",
   "title": "연말정산, 이것만 챙기자",
@@ -170,6 +177,7 @@
  {
   "file": "O-qna.png",
   "style": "qna",
+  "mood": "bright",
   "watermark": "디자인 샘플 · 실제 뉴스 아님",
   "slot": "저녁 뉴스 05",
   "title": "반도체 수출 역대 최대, 뭐가 좋은데?",
