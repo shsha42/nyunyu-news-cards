@@ -11,7 +11,19 @@ body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:'N
 <div class="foot" style="{FS}"><span>출처: {SRC}</span><span>@nyunyu.news · {PAGE} →</span></div>
 <script src="file://{HERE}/common.js"></script></body></html>"""
 Y,B,P,G='#ffd43b','#8fd3ff','#ffb3c7','#a8e6a1'
-def M(c,f,s): return f'<span data-m="{c},{f},{s}"></span>'
+# 카드 분위기(mood)별로 쓸 수 있는 표정. 슬픈 뉴스에는 웃는 얼굴이 절대 나오지 않게 여기서 막는다.
+#  bright : 가볍거나 좋은 소식 (모든 표정 가능)
+#  serious: 무거운 정치·안보·경제 악재 등 (웃는 얼굴 금지 → neutral)
+#  sad    : 사망·부상·재난·사고·범죄 피해 (sad/sorry/neutral만 → 그 외는 sorry)
+MOODS={'bright':(None,'happy'),
+       'serious':({'neutral','curious','shock','sad','sorry'},'neutral'),
+       'sad':({'sad','sorry','neutral'},'sorry')}
+MOOD='bright'
+def face(f=None):
+    allowed,default=MOODS[MOOD]
+    if not f: return default
+    return f if allowed is None or f in allowed else default
+def M(c,f,s): return f'<span data-m="{c},{face(f)},{s}"></span>'
 
 def fourcut(d):
     css="""body{background:#fff6d9;font-family:'Jua';background-image:radial-gradient(#f3d98b 2px,transparent 2px);background-size:22px 22px}
@@ -29,7 +41,7 @@ def fourcut(d):
     for i,p in enumerate(d['panels']):
         cells+=f'<div class="p" style="background:{bg[i]}"><div class="cap">{i+1}</div><div class="bub">{p["text"]}</div>'
         if p.get('big'): cells+=f'<div class="big">{p["big"]}</div>'
-        cells+=f'<div class="m">{M(Y,p["face"],230)}</div>'
+        cells+=f'<div class="m">{M(Y,p.get("face"),230)}</div>'
         if p.get('friend'): cells+=f'<div class="m2">{M(B,p["friend"],190)}</div>'
         cells+='</div>'
     return css,f'<div class="top"><div class="badge">{d["slot"]}</div><div class="title">{d["title"]}</div></div><div class="grid">{cells}</div>'
@@ -48,13 +60,13 @@ def chat(d):
     rows=''; prev=None
     for m in d['msgs']:
         me=m['who']=='friend'
-        av=M(B if me else Y,m['face'],96) if prev!=m['who'] else ''
+        av=M(B if me else Y,m.get('face'),96) if prev!=m['who'] else ''
         vis='' if av else 'style="visibility:hidden"'
         name='<div class="name">뉴뉴 (뉴스봇)</div>' if (not me and prev is None) else ''
         body=f'<div class="emo">{m["emoji"]}</div>' if 'emoji' in m else f'<div class="msg">{m["text"]}</div>'
         rows+=f'<div class="row {"me" if me else ""}"><div class="av" {vis}>{av}</div><div>{name}{body}</div></div>'
         prev=m['who']
-    return css,f'<div class="bg"></div><div class="bar">{M(Y,"happy",90)}오늘의 뉴스방</div><div class="wrap"><div class="date">{d["slot"]}</div>{rows}</div>'
+    return css,f'<div class="bg"></div><div class="bar">{M(Y,None,90)}오늘의 뉴스방</div><div class="wrap"><div class="date">{d["slot"]}</div>{rows}</div>'
 
 def meme(d):
     css="""body{background:#111;color:#fff;font-family:'Jua'}
@@ -65,7 +77,7 @@ def meme(d):
 .cap{position:absolute;top:30px;right:40px;background:#fff;color:#111;border:5px solid #111;border-radius:30px;padding:12px 24px;font-size:44px;transform:rotate(4deg)}
 .sub{margin:40px 70px 0;font-family:'NK';font-size:40px;line-height:1.55;color:#d1d5db;text-align:center}.sub b{color:#fff;font-weight:900}
 .foot{color:#9ca3af}"""
-    return css,f'<div class="head"><div class="tag">{d["slot"]}</div><div class="h">{d["h1"]}<br><span>{d["h2"]}</span></div></div><div class="scene" style="background:{d["sky"]}"><div class="props">{d["props"]}</div><div class="cap">{d["cap"]}</div><div style="margin-bottom:-20px">{M(Y,d["face"],380)}</div></div><div class="sub">{d["sub"]}</div>'
+    return css,f'<div class="head"><div class="tag">{d["slot"]}</div><div class="h">{d["h1"]}<br><span>{d["h2"]}</span></div></div><div class="scene" style="background:{d["sky"]}"><div class="props">{d["props"]}</div><div class="cap">{d["cap"]}</div><div style="margin-bottom:-20px">{M(Y,d.get("face"),380)}</div></div><div class="sub">{d["sub"]}</div>'
 
 def anchor(d):
     css="""body{background:#0b1a33;color:#fff}
@@ -94,7 +106,7 @@ def quiz(d):
 .ans b{font-weight:900}.ans .k{font-family:'Jua';font-size:46px;display:block;margin-bottom:6px}
 .mm{position:absolute;right:30px;top:900px}
 .foot{color:#ddd6fe}"""
-    return css,f'<div class="q"><div class="lab">{d["slot"]} · O/X 퀴즈</div><div class="t">{d["q"]}</div></div><div class="ox"><div class="{"o" if d["a"]=="O" else "x"}">O</div><div class="{"o" if d["a"]=="X" else "x"}">X</div></div><div class="ans"><span class="k">정답은 {d["a"]}!</span>{d["exp"]}</div><div class="mm">{M(Y,"happy",260)}</div>'
+    return css,f'<div class="q"><div class="lab">{d["slot"]} · O/X 퀴즈</div><div class="t">{d["q"]}</div></div><div class="ox"><div class="{"o" if d["a"]=="O" else "x"}">O</div><div class="{"o" if d["a"]=="X" else "x"}">X</div></div><div class="ans"><span class="k">정답은 {d["a"]}!</span>{d["exp"]}</div><div class="mm">{M(Y,None,260)}</div>'
 
 def number(d):
     css="""body{background:#fef3c7;color:#111;font-family:'Jua'}
@@ -105,7 +117,7 @@ def number(d):
 .bub{position:absolute;top:620px;left:400px;right:60px;background:#fff;border:5px solid #111;border-radius:36px;padding:26px 32px;font-size:46px;line-height:1.3}
 .mm{position:absolute;top:600px;left:60px}
 .sub{position:absolute;top:960px;left:70px;right:70px;font-family:'NK';font-size:40px;line-height:1.6}.sub b{font-weight:900;background:linear-gradient(transparent 60%,#fdba74 60%)}"""
-    return css,f'<div class="tag">{d["slot"]} · 숫자로 보는 뉴스</div><div class="lab">{d["label"]}</div><div class="n">{d["num"]}<span class="u">{d["unit"]}</span></div><div class="mm">{M(Y,d["face"],320)}</div><div class="bub">{d["bubble"]}</div><div class="sub">{d["sub"]}</div>'
+    return css,f'<div class="tag">{d["slot"]} · 숫자로 보는 뉴스</div><div class="lab">{d["label"]}</div><div class="n">{d["num"]}<span class="u">{d["unit"]}</span></div><div class="mm">{M(Y,d.get("face"),320)}</div><div class="bub">{d["bubble"]}</div><div class="sub">{d["sub"]}</div>'
 
 def versus(d):
     css="""body{background:#111;font-family:'Jua'}
@@ -119,7 +131,7 @@ def versus(d):
 .vs{position:absolute;top:555px;left:50%;transform:translateX(-50%);width:150px;height:150px;border-radius:50%;background:#facc15;border:6px solid #111;font-size:70px;display:flex;align-items:center;justify-content:center;color:#111}
 .sum{position:absolute;top:990px;left:60px;right:60px;color:#e5e7eb;font-family:'NK';font-size:40px;line-height:1.5;text-align:center}.sum b{color:#fff}
 .foot{color:#9ca3af}"""
-    return css,f'<div class="top"><div class="tag">{d["slot"]} · 비교</div><div class="h">{d["title"]}</div></div><div class="side l"><div class="lab">{d["left"]["label"]}</div><div class="m">{M(Y,d["left"]["face"],200)}</div><div class="t">{d["left"]["text"]}</div></div><div class="side r"><div class="lab">{d["right"]["label"]}</div><div class="m">{M(B,d["right"]["face"],200)}</div><div class="t">{d["right"]["text"]}</div></div><div class="vs">VS</div><div class="sum">{d["sum"]}</div>'
+    return css,f'<div class="top"><div class="tag">{d["slot"]} · 비교</div><div class="h">{d["title"]}</div></div><div class="side l"><div class="lab">{d["left"]["label"]}</div><div class="m">{M(Y,d["left"].get("face"),200)}</div><div class="t">{d["left"]["text"]}</div></div><div class="side r"><div class="lab">{d["right"]["label"]}</div><div class="m">{M(B,d["right"].get("face"),200)}</div><div class="t">{d["right"]["text"]}</div></div><div class="vs">VS</div><div class="sum">{d["sum"]}</div>'
 
 def timeline(d):
     css="""body{background:#ecfeff;font-family:'Jua'}
@@ -133,7 +145,7 @@ def timeline(d):
 .d{font-size:34px;color:#0e7490}.t{font-family:'NK';font-size:38px;line-height:1.45;color:#111;font-weight:500}.t b{font-weight:900}
 .mm{position:absolute;right:40px;bottom:130px}"""
     its=''.join(f'<div class="it {"now" if i==len(d["items"])-1 else ""}"><div class="dot">{x["icon"]}</div><div><div class="d">{x["when"]}</div><div class="t">{x["text"]}</div></div></div>' for i,x in enumerate(d["items"]))
-    return css,f'<div class="tag">{d["slot"]} · 지금까지 흐름</div><div class="h">{d["title"]}</div><div class="line"></div><div class="items">{its}</div><div class="mm">{M(Y,d["face"],210)}</div>'
+    return css,f'<div class="tag">{d["slot"]} · 지금까지 흐름</div><div class="h">{d["title"]}</div><div class="line"></div><div class="items">{its}</div><div class="mm">{M(Y,d.get("face"),210)}</div>'
 
 def diary(d):
     css="""body{background:#fdf6e3;font-family:'Gaegu'}
@@ -145,7 +157,7 @@ def diary(d):
 .mm{position:absolute;right:70px;bottom:150px;transform:rotate(-8deg)}
 .stamp{position:absolute;left:150px;bottom:190px;border:5px solid #dc2626;color:#dc2626;font-family:'Jua';font-size:36px;padding:6px 18px;border-radius:12px;transform:rotate(-6deg)}
 .foot{font-family:'NK'}"""
-    return css,f'<div class="paper"><div class="date">{d["date"]} · 뉴뉴의 뉴스 일기</div><div class="h">{d["title"]}</div><div class="t">{d["text"]}</div></div><div class="stamp">{d["slot"]}</div><div class="mm">{M(Y,d["face"],220)}</div>'
+    return css,f'<div class="paper"><div class="date">{d["date"]} · 뉴뉴의 뉴스 일기</div><div class="h">{d["title"]}</div><div class="t">{d["text"]}</div></div><div class="stamp">{d["slot"]}</div><div class="mm">{M(Y,d.get("face"),220)}</div>'
 
 def push(d):
     css="""body{background:linear-gradient(160deg,#312e81,#7c3aed 60%,#f472b6);font-family:'NK';color:#fff}
@@ -155,7 +167,7 @@ def push(d):
 .ic{width:84px;height:84px;flex:none;border-radius:20px;background:#ffd43b;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ap{font-size:26px;color:#6b7280}.nt{font-size:36px;font-weight:800;margin:2px 0}.nb{font-size:32px;line-height:1.4;color:#374151}
 .foot{color:#e9d5ff}"""
-    ns=''.join(f'<div class="n"><div class="ic">{M(Y,x.get("face","happy"),80)}</div><div><div class="ap">뉴뉴 · {x["ago"]}</div><div class="nt">{x["title"]}</div><div class="nb">{x["body"]}</div></div></div>' for x in d["notes"])
+    ns=''.join(f'<div class="n"><div class="ic">{M(Y,x.get("face"),80)}</div><div><div class="ap">뉴뉴 · {x["ago"]}</div><div class="nt">{x["title"]}</div><div class="nb">{x["body"]}</div></div></div>' for x in d["notes"])
     return css,f'<div class="clock"><div class="tm">{d["time"]}</div><div class="dt">{d["date"]} · {d["slot"]}</div></div><div class="nots">{ns}</div>'
 
 def forecast(d):
@@ -169,7 +181,7 @@ def forecast(d):
 .mm{position:absolute;right:50px;bottom:120px}
 .cap{position:absolute;left:70px;bottom:150px;font-size:44px;color:#0c4a6e;background:#fff;border:5px solid #0c4a6e;border-radius:30px;padding:14px 26px}"""
     rows=''.join(f'<div class="row"><div class="ic">{x["icon"]}</div><div class="who">{x["who"]}</div><div class="why">{x["why"]}</div></div>' for x in d["rows"])
-    return css,f'<div class="tag">{d["slot"]} · 뉴스 일기예보</div><div class="h">{d["title"]}</div><div class="board">{rows}</div><div class="cap">{d["cap"]}</div><div class="mm">{M(Y,d["face"],230)}</div>'
+    return css,f'<div class="tag">{d["slot"]} · 뉴스 일기예보</div><div class="h">{d["title"]}</div><div class="board">{rows}</div><div class="cap">{d["cap"]}</div><div class="mm">{M(Y,d.get("face"),230)}</div>'
 
 def receipt(d):
     css="""body{background:#334155;font-family:'NK'}
@@ -182,7 +194,7 @@ def receipt(d):
 .mm{position:absolute;right:40px;bottom:130px;transform:rotate(8deg)}
 .foot{color:#cbd5e1}"""
     its=''.join(f'<div class="it"><span>{x["name"]}</span><span class="p">{x["price"]} <span class="up">{x.get("chg","")}</span></span></div>' for x in d["items"])
-    return css,f'<div class="r"><div class="st">{d["title"]}</div><div class="sub">{d["slot"]} · 뉴뉴 영수증</div><div class="hr"></div>{its}<div class="hr"></div><div class="tot"><span>{d["total_label"]}</span><span>{d["total"]}</span></div><div class="note">{d["note"]}</div></div><div class="mm">{M(Y,d["face"],230)}</div>'
+    return css,f'<div class="r"><div class="st">{d["title"]}</div><div class="sub">{d["slot"]} · 뉴뉴 영수증</div><div class="hr"></div>{its}<div class="hr"></div><div class="tot"><span>{d["total_label"]}</span><span>{d["total"]}</span></div><div class="note">{d["note"]}</div></div><div class="mm">{M(Y,d.get("face"),230)}</div>'
 
 def search(d):
     css="""body{background:#f8fafc;font-family:'NK'}
@@ -195,7 +207,7 @@ def search(d):
 .ans .k{font-family:'Jua';font-size:54px;color:#15803d;display:block;margin-bottom:6px}.ans b{font-weight:900}
 .mm{position:absolute;right:30px;top:860px}"""
     sg=''.join(f'<div>🔍 {x}</div>' for x in d["suggest"])
-    return css,f'<div class="tag">{d["slot"]} · 지금 다들 검색 중</div><div class="bar"><span class="q">{d["query"]}</span><span class="g">🔍</span></div><div class="sg">{sg}</div><div class="ans"><span class="k">왜 화제야?</span>{d["answer"]}</div><div class="mm">{M(Y,d["face"],260)}</div>'
+    return css,f'<div class="tag">{d["slot"]} · 지금 다들 검색 중</div><div class="bar"><span class="q">{d["query"]}</span><span class="g">🔍</span></div><div class="sg">{sg}</div><div class="ans"><span class="k">왜 화제야?</span>{d["answer"]}</div><div class="mm">{M(Y,d.get("face"),260)}</div>'
 
 def postit(d):
     css="""body{background:#78350f;background-image:radial-gradient(#92400e 3px,transparent 3px);background-size:30px 30px;font-family:'Gaegu'}
@@ -208,7 +220,7 @@ def postit(d):
 .foot{color:#fde68a;font-family:'NK'}"""
     pos=[('70px','300px','-3deg','#fef08a'),('560px','330px','2deg','#bbf7d0'),('90px','760px','2deg','#fbcfe8')]
     ns=''.join(f'<div class="n" style="left:{l};top:{t};transform:rotate({r});background:{c}">{x}</div>' for x,(l,t,r,c) in zip(d["notes"],pos))
-    return css,f'<div class="h"><small>{d["slot"]} · 딱 3가지만 기억해</small>{d["title"]}</div>{ns}<div class="mm">{M(Y,d["face"],260)}</div>'
+    return css,f'<div class="h"><small>{d["slot"]} · 딱 3가지만 기억해</small>{d["title"]}</div>{ns}<div class="mm">{M(Y,d.get("face"),260)}</div>'
 
 def qna(d):
     css="""body{background:#fff1f2;font-family:'NK'}
@@ -219,11 +231,15 @@ def qna(d):
 .q span{background:#e11d48;color:#fff;border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;flex:none;font-size:38px}
 .a{display:flex;gap:16px;align-items:flex-start;margin-top:12px}
 .a .av{flex:none;width:84px}.a .t{background:#fff;border:4px solid #fecdd3;border-radius:6px 26px 26px 26px;padding:22px 30px;font-size:42px;line-height:1.5}.a .t b{font-weight:900}"""
-    qa=''.join(f'<div class="q"><span>Q</span>{x["q"]}</div><div class="a"><div class="av">{M(Y,x.get("face","happy"),84)}</div><div class="t">{x["a"]}</div></div>' for x in d["items"])
+    qa=''.join(f'<div class="q"><span>Q</span>{x["q"]}</div><div class="a"><div class="av">{M(Y,x.get("face"),84)}</div><div class="t">{x["a"]}</div></div>' for x in d["items"])
     return css,f'<div class="tag">{d["slot"]} · 뉴뉴에게 물어봐</div><div class="h">{d["title"]}</div><div class="qa">{qa}</div>'
 
 STYLES=dict(fourcut=fourcut,chat=chat,meme=meme,anchor=anchor,quiz=quiz,number=number,timeline=timeline,diary=diary,push=push,forecast=forecast,receipt=receipt,search=search,postit=postit,qna=qna)
 def render(d,out):
+    global MOOD
+    if d.get('mood') not in MOODS:
+        sys.exit(f"{d.get('file')}: mood 필드가 필요해요 (bright / serious / sad 중 하나)")
+    MOOD=d['mood']
     css,body=STYLES[d['style']](d)
     h=HEAD.replace('{CSS}',css).replace('{FS}',d.get('footstyle','')).replace('{SRC}',d['source']).replace('{PAGE}',d['page']).replace('{HERE}',HERE).replace('{LABEL}',('<div class="sample">'+d['watermark']+'</div>') if d.get('watermark') else '').replace('</div>{BODY}','')
     h=h.replace('<body>','<body>'+body,1)
