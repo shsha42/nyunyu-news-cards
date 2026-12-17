@@ -1,6 +1,7 @@
-"""카드 5장을 '뉴스 속보' 형식의 9:16 세로 영상(릴스용 MP4, 효과음 포함)으로 만든다.
+"""오늘의 뉴스 5개를 '뉴스 속보' 형식으로 짧게 예고하는 9:16 세로 영상(릴스용 MP4, 효과음 포함).
+헤드라인 5개를 하나씩 발표하고, 마지막에 "자세한 건 게시물에서" 안내로 끝난다.
 
-사용법: python3 generator/reel.py <카드폴더> <출력.mp4> [--title "12월 17일 저녁"] [--per 2.6]
+사용법: python3 generator/reel.py <카드폴더> <출력.mp4> [--title "12월 17일 저녁"] [--per 1.6]
 - 카드 이미지: <카드폴더>/1-*.jpg … 5-*.jpg
 - 헤드라인: <카드폴더>/caption.txt 의 "1️⃣ …" 줄들
 - 소리: 이 스크립트가 직접 합성한 효과음·배경 비트(외부 음원 없음, 저작권 문제 없음)
@@ -78,7 +79,7 @@ def add(buf, s, at):
     buf[i:j] += s[: j - i]
 
 
-def soundtrack(total, intro, per, n, path):
+def soundtrack(total, intro, per, n, path, outro_at=None):
     buf = np.zeros(int((total + 0.5) * SR))
     # 인트로 징글: 속보 느낌 3음 + 마지막 화음
     for k, (f, at) in enumerate([(587.3, 0.0), (587.3, 0.18), (880.0, 0.36)]):
@@ -104,6 +105,10 @@ def soundtrack(total, intro, per, n, path):
         at = intro + i * per
         add(buf, whoosh(), max(0, at - 0.25))
         add(buf, tone(1760.0, 0.6, 0.12, 8, (1, 0.3, 0.1)), at + 0.05)
+    if outro_at is not None:  # 마무리 화음
+        for f in (523.3, 659.3, 784.0, 1046.5):
+            add(buf, tone(f, 1.8, 0.10, 2.0), outro_at)
+        add(buf, kick(0.5), outro_at)
     # 끝 페이드
     fade = int(0.6 * SR)
     end = int(total * SR)
@@ -124,8 +129,9 @@ def main():
     ap.add_argument("folder")
     ap.add_argument("out")
     ap.add_argument("--title", default="")
-    ap.add_argument("--per", type=float, default=2.6, help="카드 한 장 시간(초)")
-    ap.add_argument("--intro", type=float, default=1.4)
+    ap.add_argument("--per", type=float, default=1.6, help="헤드라인 하나 시간(초)")
+    ap.add_argument("--intro", type=float, default=1.2)
+    ap.add_argument("--outro", type=float, default=2.8)
     a = ap.parse_args()
 
     files = sorted(glob.glob(os.path.join(a.folder, "[1-9]-*.jpg")))
@@ -135,16 +141,19 @@ def main():
     n = len(files)
     assert len(heads) >= n, f"caption.txt 헤드라인 {len(heads)}개 < 카드 {n}장"
 
-    CW = 960
-    cards = [Image.open(f).convert("RGB") for f in files]
-    cards = [c.resize((CW, round(c.height * CW / c.width)), Image.LANCZOS) for c in cards]
-    CH = cards[0].height
-    CX, CY = (W - CW) // 2, 215
+    TW, TH = 520, 650  # 현재 뉴스 카드 미리보기
+    thumbs = []
+    for f in files:
+        c = Image.open(f).convert("RGB")
+        c = c.resize((TW, round(c.height * TW / c.width)), Image.LANCZOS).crop((0, 0, TW, TH))
+        fr = Image.new("RGB", (TW + 16, TH + 16), WHITE)
+        fr.paste(c, (8, 8))
+        thumbs.append(fr)
+    TX, TY0 = (W - TW - 16) // 2, 230
 
-    # 공통 배경 + 상단 속보 바
     base = Image.new("RGB", (W, H), DARK)
     d = ImageDraw.Draw(base)
-    for y in range(H):  # 은은한 세로 그라데이션
+    for y in range(H):
         v = int(14 + 18 * y / H)
         d.line((0, y, W, y), fill=(v, v + 6, v + 24))
     d.rectangle((0, 70, W, 180), fill=RED)
@@ -154,79 +163,86 @@ def main():
     if a.title:
         d.text((W - 40, 125), a.title, font=font(40), fill=WHITE, anchor="rm")
 
-    hf = font(54)
-    head_imgs = []
+    # 헤드라인 줄 (켜진 것 / 지나간 것)
+    hf = font(44)
+    RH, RY0, GAP = 120, 920, 14
+    rows_on, rows_off = [], []
     for i in range(n):
-        im = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
-        dd = ImageDraw.Draw(im)
-        lines = wrap(dd, heads[i], hf, W - 220)[:2]
-        h = 40 + 66 * len(lines)
-        dd.rectangle((0, 0, W, h), fill=WHITE + (255,))
-        dd.rectangle((0, 0, 130, h), fill=RED + (255,))
-        dd.text((65, h // 2), f"{i + 1}", font=font(76), fill=WHITE, anchor="mm")
-        for k, l in enumerate(lines):
-            dd.text((160, 20 + 66 * k + 33), l, font=hf, fill=DARK, anchor="lm")
-        head_imgs.append(im.crop((0, 0, W, h)))
+        for on in (True, False):
+            im = Image.new("RGB", (W - 60, RH), WHITE if on else (60, 68, 90))
+            dd = ImageDraw.Draw(im)
+            dd.rectangle((0, 0, 100, RH), fill=RED if on else (110, 40, 50))
+            dd.text((50, RH // 2), str(i + 1), font=font(66), fill=WHITE, anchor="mm")
+            lines = wrap(dd, heads[i], hf, W - 60 - 150)[:2]
+            y0 = RH // 2 - 26 * (len(lines) - 1)
+            for k, l in enumerate(lines):
+                dd.text((125, y0 + 52 * k), l, font=hf, fill=DARK if on else (215, 220, 230), anchor="lm")
+            (rows_on if on else rows_off).append(im)
 
-    tf = font(40)
-    ticker_text = "   |   ".join(heads[:n]) + "   |   "
-    tw = int(ImageDraw.Draw(base).textlength(ticker_text, font=tf))
-    ticker = Image.new("RGB", (tw * 2, 80), YEL)
-    td = ImageDraw.Draw(ticker)
-    td.text((0, 40), ticker_text, font=tf, fill=DARK, anchor="lm")
-    td.text((tw, 40), ticker_text, font=tf, fill=DARK, anchor="lm")
-    HY = CY + CH + 25          # 헤드라인 바 위치
-    TY = 1660                  # 하단 자막(티커)
+    # 마무리 안내 박스
+    cta = Image.new("RGB", (TW + 16, TH + 16), YEL)
+    cd = ImageDraw.Draw(cta)
+    cd.text((cta.width // 2, 190), "자세한 내용은", font=font(66), fill=DARK, anchor="mm")
+    cd.text((cta.width // 2, 290), "게시물에서", font=font(84), fill=RED, anchor="mm")
+    cd.text((cta.width // 2, 390), "확인하세요!", font=font(66), fill=DARK, anchor="mm")
+    cd.text((cta.width // 2, 540), "@nyunyu.news", font=font(46), fill=DARK, anchor="mm")
 
-    total = a.intro + n * a.per
+    total = a.intro + n * a.per + a.outro
+    outro_at = a.intro + n * a.per
 
     def frame(t):
         im = base.copy()
         dr = ImageDraw.Draw(im)
-        # LIVE 깜빡이
         if int(t * 2) % 2 == 0:
             dr.ellipse((40, 22, 64, 46), fill=RED)
         dr.text((76, 34), "LIVE", font=font(36), fill=WHITE, anchor="lm")
-        # 티커
-        off = int(t * 160) % tw
-        im.paste(ticker.crop((off, 0, off + W, 80)), (0, TY))
-        dr.rectangle((0, TY, 150, TY + 80), fill=RED)
-        dr.text((75, TY + 40), "NEWS", font=font(40), fill=WHITE, anchor="mm")
 
-        if t < a.intro:  # 인트로: 큰 '속보' 타이틀
-            p = ease(t / 0.35)
+        if t < a.intro:  # 인트로
+            p = ease(t / 0.3)
             s = 0.6 + 0.4 * p
             box = Image.new("RGB", (900, 420), RED)
             bd = ImageDraw.Draw(box)
             bd.text((450, 150), "속보", font=font(190), fill=WHITE, anchor="mm")
             bd.text((450, 330), f"오늘의 뉴스 {n}가지", font=font(70), fill=YEL, anchor="mm")
             box = box.resize((int(900 * s), int(420 * s)))
-            im.paste(box, ((W - box.width) // 2, 760 - box.height // 2))
+            im.paste(box, ((W - box.width) // 2, 820 - box.height // 2))
             return im
 
         tt = t - a.intro
-        i = min(int(tt / a.per), n - 1)
-        lt = tt - i * a.per
-        # 카드: 오른쪽에서 밀려 들어오고, 천천히 살짝 확대
-        z = 1.0 + 0.03 * (lt / a.per)
-        c = cards[i].resize((int(CW * z), int(CH * z))) if z > 1.001 else cards[i]
-        x = CX - (c.width - CW) // 2 + int((1 - ease(lt / 0.3)) * W)
-        y = CY - (c.height - CH) // 2
-        if i > 0 and lt < 0.3:  # 이전 카드는 왼쪽으로 나감
-            im.paste(cards[i - 1], (CX - int(ease(lt / 0.3) * W), CY))
-        im.paste(c, (x, y))
-        # 헤드라인 바: 살짝 늦게 왼쪽에서 들어옴
-        hp = ease((lt - 0.2) / 0.3)
-        if hp > 0:
-            hi = head_imgs[i]
-            im.paste(hi, (int((hp - 1) * W), HY), hi)
-        # 진행 막대
-        dr.rectangle((0, 180, int(W * (tt / (n * a.per))), 190), fill=YEL)
+        cur = min(int(tt / a.per), n - 1)
+        lt = tt - cur * a.per
+        dr.rectangle((0, 180, int(W * min(1, tt / (total - a.intro))), 190), fill=YEL)
+
+        # 위: 현재 뉴스 카드 미리보기 / 마무리 안내
+        if t < outro_at:
+            p = ease(lt / 0.3)
+            x = TX + int((1 - p) * W)
+            if cur > 0 and lt < 0.3:
+                im.paste(thumbs[cur - 1], (TX - int(p * W), TY0))
+            im.paste(thumbs[cur], (x, TY0))
+        else:
+            ot = t - outro_at
+            p = ease(ot / 0.3)
+            if ot < 0.3:
+                im.paste(thumbs[n - 1], (TX - int(p * W), TY0))
+            im.paste(cta, (TX + int((1 - p) * W), TY0))
+
+        # 아래: 헤드라인 목록이 하나씩 쌓임
+        for i in range(n):
+            y = RY0 + i * (RH + GAP)
+            if t >= outro_at:
+                im.paste(rows_on[i], (30, y))
+            elif i < cur:
+                im.paste(rows_off[i], (30, y))
+            elif i == cur:
+                p = ease((lt - 0.05) / 0.3)
+                if p > 0:
+                    im.paste(rows_on[i], (30 + int((1 - p) * W), y))
         return im
 
     tmp = tempfile.mkdtemp()
     wav = os.path.join(tmp, "a.wav")
-    soundtrack(total, a.intro, a.per, n, wav)
+    soundtrack(total, a.intro, a.per, n, wav, outro_at)
     p = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
         "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
@@ -237,7 +253,7 @@ def main():
         p.stdin.write(frame(k / FPS).tobytes())
     p.stdin.close()
     p.wait()
-    print(a.out, f"{n}장, {total:.1f}초")
+    print(a.out, f"{n}개, {total:.1f}초")
 
 
 if __name__ == "__main__":
