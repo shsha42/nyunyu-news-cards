@@ -1,4 +1,4 @@
-"""뉴뉴가 오늘의 뉴스 5개를 짧게 전하고 "자세한 건 게시물에서"로 끝나는 9:16 세로 영상(릴스용 MP4, 효과음 포함).
+"""뉴뉴가 오늘의 뉴스 5개를 짧게 전하고 "자세한 건 게시물에서"(프로필 게시물 안내)로 끝나는 9:16 세로 영상(릴스용 MP4, 효과음 포함).
 스타일 6종: anchor(뉴스 앵커) chat(단톡방) radio(라디오) note(노트 필기) gacha(뉴스 뽑기) board(전광판).
 
 사용법: python3 generator/reel.py <카드폴더> <출력.mp4> [--style auto|anchor|...] [--title "12월 17일 저녁"] [--script reel.json]
@@ -50,7 +50,10 @@ def balanced(d, text, f, maxw):
         return [text]
     ws = text.split(" ")
     best = min(range(1, len(ws)), key=lambda k: max(d.textlength(" ".join(ws[:k]), font=f), d.textlength(" ".join(ws[k:]), font=f)))
-    return [" ".join(ws[:best]), " ".join(ws[best:])]
+    two = [" ".join(ws[:best]), " ".join(ws[best:])]
+    if max(d.textlength(x, font=f) for x in two) > maxw:  # 두 줄로도 안 되면 세 줄 이상
+        return wrap(d, text, f, maxw)
+    return two
 
 
 # ---------------- 뉴뉴 (common.js 의 마스코트를 PIL로 다시 그림) ----------------
@@ -147,6 +150,7 @@ def gaegu(s):
     return ImageFont.truetype(GAEGU, s)
 
 
+OUTRO = "자세한 설명은 프로필(@nyunyu.news)의 카드 게시물에서 확인하세요!"
 STYLES = ["anchor", "chat", "radio", "note", "gacha", "board"]
 STYLE_KO = dict(anchor="뉴스 앵커", chat="단톡방", radio="라디오", note="노트 필기", gacha="뉴스 뽑기", board="전광판")
 
@@ -170,7 +174,8 @@ class Ctx:
         for i in range(n):
             segs.append(dict(kind="item", i=i, say=lines[i].replace("·", "."),
                              face="happy" if moods[i] == "bright" else "neutral", mood=moods[i]))
-        segs.append(dict(kind="outro", say=sc.get("outro", "자세한 내용은 게시물에서 확인하세요!"), face="happy"))
+        # 끝 대사는 항상 고정: 릴스에서 게시물로 바로 가는 링크가 없어서 프로필로 안내 (12/17 사용자 요청)
+        segs.append(dict(kind="outro", say=OUTRO, face="happy"))
         t0 = 0.0
         for s in segs:
             s["t0"] = t0
@@ -261,7 +266,7 @@ def style_anchor(c):
         else:
             sd.rectangle((8, 8, SW - 9, SH - 9), fill=YEL)
             sd.text((SW // 2, 120), "자세한 내용은", font=font(90), fill=INK, anchor="mm")
-            sd.text((SW // 2, 245), "게시물에서 확인!", font=font(100), fill=RED, anchor="mm")
+            sd.text((SW // 2, 245), "프로필 게시물에서!", font=font(92), fill=RED, anchor="mm")
             sd.text((SW // 2, 370), "@nyunyu.news", font=font(64), fill=INK, anchor="mm")
         screens.append(im)
     subf = font(52)
@@ -494,7 +499,7 @@ def style_note(c):
             sd = ImageDraw.Draw(st)
             sd.rounded_rectangle((10, 10, 690, 250), 30, outline=RED, width=14, fill=(255, 255, 255, 230))
             sd.text((350, 95), "자세한 건", font=font(80), fill=RED, anchor="mm")
-            sd.text((350, 185), "게시물에서!", font=font(90), fill=RED, anchor="mm")
+            sd.text((350, 185), "프로필 게시물에서!", font=font(72), fill=RED, anchor="mm")
             sc = 1.6 - 0.6 * p
             st = st.rotate(-8, expand=True, resample=Image.BICUBIC)
             st = st.resize((int(st.width * sc), int(st.height * sc)))
@@ -564,7 +569,7 @@ def style_gacha(c):
                 sd.text((450, 270), f"{c.n}개 뽑아 볼게요!", font=font(80), fill=(200, 40, 90), anchor="mm")
             else:
                 sd.text((450, 110), "자세한 내용은", font=font(76), fill=INK, anchor="mm")
-                sd.text((450, 215), "게시물에서 확인!", font=font(86), fill=RED, anchor="mm")
+                sd.text((450, 215), "프로필 게시물에서!", font=font(84), fill=RED, anchor="mm")
                 sd.text((450, 320), "@nyunyu.news", font=font(56), fill=INK, anchor="mm")
             im.paste(card, ((W - 900) // 2, 1000), card)
         spr, bob = c.talk(t, s, lt, MS)
@@ -621,7 +626,7 @@ def style_board(c):
             td.text((BW // 2, 400), f"{c.n}가지!", font=font(150), fill=(80, 220, 255), anchor="mm")
         else:
             td.text((BW // 2, 160), "자세한 내용은", font=font(110), fill=ORG, anchor="mm")
-            td.text((BW // 2, 310), "게시물에서!", font=font(130), fill=(255, 80, 80), anchor="mm")
+            td.text((BW // 2, 310), "프로필 게시물에서!", font=font(100), fill=(255, 80, 80), anchor="mm")
             td.text((BW // 2, 460), "@nyunyu.news", font=font(80), fill=(80, 220, 255), anchor="mm")
         lit = dim.copy()
         lit.paste(txt, (0, 0), Image.composite(mask, Image.new("L", (BW, BH), 0), txt.convert("L").point(lambda v: 255 if v > 40 else 0)))
