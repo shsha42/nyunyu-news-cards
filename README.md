@@ -16,10 +16,12 @@ cards/YYYY-MM-DD-morning|evening/   회차별 카드
   cards.json                        카드 데이터 (렌더러 입력)
   1-xxx.jpg … 5-xxx.jpg             업로드용 카드 이미지
   caption.txt                       인스타그램 캡션
+  story.jpg                         스토리용 세로 이미지 (story.py가 만듦)
   RESULT.md                         게시 결과 (링크, 뉴스 제목과 출처)
 generator/
   render.py                         cards.json → 카드 PNG 렌더러
-  publish.py                        카드 폴더 → 인스타그램 캐러셀 게시
+  story.py                          caption.txt → 스토리 이미지(1080x1920)
+  publish.py                        카드 폴더 → 인스타그램 캐러셀 + 스토리 게시
   common.js, fonts/                 렌더용 스크립트와 폰트
   samples.json                      스타일별 예시 데이터
 samples/new/samples.json            새 스타일 예시 데이터
@@ -66,13 +68,18 @@ python3 generator/render.py cards/<폴더>/cards.json /tmp/out
 
 ### 2. 인스타그램 게시
 
-카드와 `caption.txt`를 커밋하고 push한 다음 실행합니다.
+먼저 `python3 generator/story.py cards/<폴더>`로 스토리 이미지(오늘의 뉴스 5개 제목 요약)를 만듭니다.
+카드, `caption.txt`, `story.jpg`를 커밋하고 push한 다음 실행합니다.
 이미지는 이 저장소의 커밋 주소(raw.githubusercontent.com)에서 가져가므로 **push가 먼저**여야 합니다.
 
 ```bash
 python3 generator/publish.py cards/<폴더> --dry-run   # 이미지 주소와 캡션만 확인
-python3 generator/publish.py cards/<폴더>             # 실제 게시
+python3 generator/publish.py cards/<폴더>             # 피드 캐러셀 게시 후 스토리도 게시
+python3 generator/publish.py cards/<폴더> --story-only  # 스토리만 다시 올리기
+python3 generator/publish.py cards/<폴더> --no-story    # 스토리 없이 피드만
 ```
+
+스토리는 API 제약으로 '게시물 공유'·링크 스티커를 붙일 수 없어, 이미지 안에 게시물로 안내하는 문구를 넣습니다.
 
 Instagram Graph API 토큰은 코드나 저장소에 넣지 않습니다. 실행 환경이 `graph.facebook.com` 요청에 인증 헤더를 붙여 줍니다.
 

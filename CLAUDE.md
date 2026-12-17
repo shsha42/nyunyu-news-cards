@@ -39,6 +39,9 @@
    page는 "1/5"…"5/5", slot은 "아침 뉴스 01" 식(chat 스타일은 "☀️ 12월 16일 아침" 식, anchor는 "아침"/"저녁").
 3. 렌더: `python3 generator/render.py cards/<폴더>/cards.json /tmp/out` → 각 PNG 확인 → JPEG(quality 92)로 `cards/<폴더>/`에 저장 (파일명 1-xxx.jpg … 5-xxx.jpg).
 4. `caption.txt` 작성 (`cards/2026-12-15-evening/caption.txt` 형식: 인사 한 줄, 5개 요약, 출처, "기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요", 해시태그).
+4-1. 스토리 이미지: `python3 generator/story.py cards/<폴더>` → `cards/<폴더>/story.jpg`(1080x1920, caption.txt의 1️⃣~5️⃣ 제목과 출처로 만듦). /tmp의 PNG를 열어 글자 넘침·겹침과 마스코트 표정을 확인한다. 카드 JPEG 이름은 꼭 숫자로 시작(1-xxx.jpg)해야 캐러셀에 들어가고, story.jpg는 캐러셀에 안 들어간다.
 5. commit & push (author: shsha42 <99547300+shsha42@users.noreply.github.com>).
 6. 게시 시각(07:30 / 18:00 KST)이 안 됐으면 기다렸다가 `python3 generator/publish.py cards/<폴더>` 실행. 먼저 `--dry-run`으로 확인.
-7. 결과(게시 링크, 뉴스 5개 제목과 출처)를 `cards/<폴더>/RESULT.md`에 적고 push. 실패하면 원인을 적는다.
+   피드 캐러셀을 올린 직후 story.jpg를 인스타 스토리로도 자동으로 올린다(12/17 사용자 요청). 스토리만 실패하면(종료 코드 2) 피드는 다시 올리지 말고 `--story-only`로 한 번 더 시도한다.
+   API로는 스토리에 '게시물 공유'·링크 스티커를 붙일 수 없어서, 스토리 이미지 안에 "자세한 건 새 게시물에서" 안내를 넣어 둔다.
+7. 결과(게시 링크, 스토리 게시 여부, 뉴스 5개 제목과 출처)를 `cards/<폴더>/RESULT.md`에 적고 push. 실패하면 원인을 적는다.
