@@ -37,7 +37,7 @@ def reel_caption(folder):
     cap = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read()
     heads = [l for l in cap.splitlines() if "\u20e3" in l]
     first = cap.strip().splitlines()[0]
-    return "\n".join([first, ""] + heads + ["", "자세한 설명은 프로필의 게시물(카드)에서 확인하세요 👉 @nyunyu.news", "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요.", "", "#뉴스 #오늘의뉴스 #뉴스요약 #릴스 #뉴뉴"])
+    return "\n".join([first, ""] + heads + ["", "📌 자세한 설명은 프로필(@nyunyu.news)에서 이 릴스 바로 옆 카드 게시물을 확인하세요!", "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요.", "", "#뉴스 #오늘의뉴스 #뉴스요약 #릴스 #뉴뉴"])
 
 def publish_reel(folder, dry, check_only=False):
     rel = os.path.relpath(os.path.abspath(folder), os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
