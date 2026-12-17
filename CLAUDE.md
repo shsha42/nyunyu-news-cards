@@ -38,7 +38,9 @@
    카드마다 `mood`(bright/serious/sad)를 먼저 정하고 표정(face)을 그에 맞게 고른다.
    page는 "1/5"…"5/5", slot은 "아침 뉴스 01" 식(chat 스타일은 "☀️ 12월 16일 아침" 식, anchor는 "아침"/"저녁").
 3. 렌더: `python3 generator/render.py cards/<폴더>/cards.json /tmp/out` → 각 PNG 확인 → JPEG(quality 92)로 `cards/<폴더>/`에 저장 (파일명 1-xxx.jpg … 5-xxx.jpg).
-4. `caption.txt` 작성 (`cards/2026-12-15-evening/caption.txt` 형식: 인사 한 줄, 5개 요약, 출처, "기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요", 해시태그).
+4. `caption.txt` 작성: 인사 한 줄 → 뉴스 5개 → "옆으로 넘기면 카드로 쉽게 볼 수 있어요 👉" → "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요." → 해시태그.
+   뉴스마다(12/17 사용자 요청: 게시물에 더 자세한 설명) 첫 줄은 `1️⃣ 헤드라인`(릴스 영상이 이 줄을 읽어 감), 다음 줄에 쉬운 말 설명 2문장(무슨 일인지 + 왜/어떻게, 카드에 쓴 확인된 숫자만)과 끝에 (출처 언론사).
+   전체 1,600자 이내(인스타 캡션 한도 2,200자). 예시: `samples/reel/caption-detailed-2026-12-17-evening.txt`.
 5. commit & push (author: shsha42 <99547300+shsha42@users.noreply.github.com>).
 6. 게시 시각(07:30 / 18:00 KST)이 안 됐으면 기다렸다가 `python3 generator/publish.py cards/<폴더>` 실행. 먼저 `--dry-run`으로 확인.
 7. 결과(게시 링크, 뉴스 5개 제목과 출처)를 `cards/<폴더>/RESULT.md`에 적고 push. 실패하면 원인을 적는다.
