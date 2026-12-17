@@ -36,7 +36,7 @@
 1. 뉴스 수집: `python3 generator/hot_news.py --slot <morning|evening> --json /tmp/hot.json` 으로 반응 순위 후보를 뽑는다(news.naver.com, n.news.naver.com 접속 허용됨). 후보 기사 원문은 curl로 n.news.naver.com 링크를 읽거나 WebSearch/WebFetch로 다른 언론사 기사와 교차 확인. RESULT.md에 고른 이슈의 순위·점수를 함께 적는다.
 2. 폴더 `cards/YYYY-MM-DD-morning` 또는 `-evening` 생성, `cards.json` 작성. 스키마는 `generator/samples.json`, `samples/new/samples.json`, `cards/2026-12-15-evening/cards.json` 참고.
    카드마다 `mood`(bright/serious/sad)를 먼저 정하고 표정(face)을 그에 맞게 고른다.
-   카드마다 `term`: {"word": "○○란?", "desc": "쉬운 설명 1~2문장, <b>강조</b> 가능"}을 넣는다(12/17 사용자 요청: 카드 안에 어려운 말·배경 설명). 카드 아래에 📖 설명 상자가 생기고 본문은 84%로 줄어든다. desc는 70자 안팎, 확인된 내용만. 예시: `samples/reel/cards-term-2026-12-17-evening.json`.
+   카드마다 `term`: {"word": "○○란?", "desc": "쉬운 설명 1~2문장, <b>강조</b> 가능"}을 넣는다(12/17 사용자 요청: 카드 안에 어려운 말·배경 설명). 카드 아래에 📖 설명 상자가 생기고 본문은 84%로 줄어든다. desc는 70자 안팎(상자 2줄), 확인된 내용만. 누구나 아는 말(예: "지분 70%를 산다")은 고르지 말고, 뉴스 이해에 꼭 필요한 배경·업계 용어·"왜 그랬는지"를 고른다(12/17 사용자 피드백). 예시: `samples/reel/cards-term-2026-12-17-evening.json`.
    page는 "1/5"…"5/5", slot은 "아침 뉴스 01" 식(chat 스타일은 "☀️ 12월 16일 아침" 식, anchor는 "아침"/"저녁").
 3. 렌더: `python3 generator/render.py cards/<폴더>/cards.json /tmp/out` → 각 PNG 확인 → JPEG(quality 92)로 `cards/<폴더>/`에 저장 (파일명 1-xxx.jpg … 5-xxx.jpg).
 4. `caption.txt` 작성: 인사 한 줄 → 뉴스 5개 → "옆으로 넘기면 카드로 쉽게 볼 수 있어요 👉" → "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요." → 해시태그.
