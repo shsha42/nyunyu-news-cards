@@ -36,9 +36,13 @@
 1. 뉴스 수집: `python3 generator/hot_news.py --slot <morning|evening> --json /tmp/hot.json` 으로 반응 순위 후보를 뽑는다(news.naver.com, n.news.naver.com 접속 허용됨). 후보 기사 원문은 curl로 n.news.naver.com 링크를 읽거나 WebSearch/WebFetch로 다른 언론사 기사와 교차 확인. RESULT.md에 고른 이슈의 순위·점수를 함께 적는다.
 2. 폴더 `cards/YYYY-MM-DD-morning` 또는 `-evening` 생성, `cards.json` 작성. 스키마는 `generator/samples.json`, `samples/new/samples.json`, `cards/2026-12-15-evening/cards.json` 참고.
    카드마다 `mood`(bright/serious/sad)를 먼저 정하고 표정(face)을 그에 맞게 고른다.
+   카드마다 `term`: {"word": "○○란?", "desc": "쉬운 설명 1~2문장, <b>강조</b> 가능"}을 넣는다(12/17 사용자 요청: 카드 안에 어려운 말·배경 설명). 카드 아래에 📖 설명 상자가 생기고 본문은 84%로 줄어든다. desc는 70자 안팎(상자 2줄), 확인된 내용만. 누구나 아는 말(예: "지분 70%를 산다")은 고르지 말고, 뉴스 이해에 꼭 필요한 배경·업계 용어·"왜 그랬는지"를 고른다(12/17 사용자 피드백). 예시: `samples/reel/cards-term-2026-12-17-evening.json`.
    page는 "1/5"…"5/5", slot은 "아침 뉴스 01" 식(chat 스타일은 "☀️ 12월 16일 아침" 식, anchor는 "아침"/"저녁").
 3. 렌더: `python3 generator/render.py cards/<폴더>/cards.json /tmp/out` → 각 PNG 확인 → JPEG(quality 92)로 `cards/<폴더>/`에 저장 (파일명 1-xxx.jpg … 5-xxx.jpg).
-4. `caption.txt` 작성 (`cards/2026-12-15-evening/caption.txt` 형식: 인사 한 줄, 5개 요약, 출처, "기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요", 해시태그).
+4. `caption.txt` 작성: 인사 한 줄 → 뉴스 5개 → "옆으로 넘기면 카드로 쉽게 볼 수 있어요 👉" → "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요." → 해시태그.
+   뉴스마다(12/17 사용자 요청: 게시물에 더 자세한 설명) 첫 줄은 `1️⃣ 헤드라인`(릴스 영상이 이 줄을 읽어 감), 다음 줄에 쉬운 말 설명 1~2문장(무슨 일인지 + 왜/어떻게, 확인된 숫자만)과 끝에 (출처 언론사).
+   그다음 줄에 `📖 ○○란?` 으로 뉴스에 나온 어려운 말·배경(협정·선언 이름, 제도, 직책, 경제 용어 등)을 처음 보는 사람도 알게 한두 문장으로 설명한다(사용자 예: "○○ 선언을 했다"면 그 선언이 뭔지까지). 이 설명도 기사·공식 자료로 확인된 내용만 쓴다.
+   전체 2,000자 이내(인스타 캡션 한도 2,200자, 글자 수는 python len()으로 셈). 예시: `samples/reel/caption-detailed-2026-12-17-evening.txt`.
 5. commit & push (author: shsha42 <99547300+shsha42@users.noreply.github.com>).
 6. 게시 시각(07:30 / 18:00 KST)이 안 됐으면 기다렸다가 `python3 generator/publish.py cards/<폴더>` 실행. 먼저 `--dry-run`으로 확인.
 7. 결과(게시 링크, 뉴스 5개 제목과 출처)를 `cards/<폴더>/RESULT.md`에 적고 push. 실패하면 원인을 적는다.

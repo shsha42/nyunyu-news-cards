@@ -242,6 +242,13 @@ def render(d,out):
     MOOD=d['mood']
     css,body=STYLES[d['style']](d)
     h=HEAD.replace('{CSS}',css).replace('{FS}',d.get('footstyle','')).replace('{SRC}',d['source']).replace('{PAGE}',d['page']).replace('{HERE}',HERE).replace('{LABEL}',('<div class="sample">'+d['watermark']+'</div>') if d.get('watermark') else '').replace('</div>{BODY}','')
+    if d.get('term'):  # 📖 용어·배경 설명 상자 (12/17 사용자 요청: 카드 안에 설명 더 넣기)
+        t=d['term']; S=0.84
+        css+={'chat':'body{background:#c9d8e8}'}.get(d['style'],'')  # 줄어든 카드 옆 여백 색 맞춤
+        body=(f'<div style="position:absolute;left:0;top:0;width:1080px;height:1350px;transform:scale({S});transform-origin:50% 0">{body}</div>'
+              f'<div style="position:absolute;left:44px;right:44px;bottom:112px;height:{int(1240*(1-S))-22}px;background:#fffdf3;border:5px solid #222;border-radius:26px;box-shadow:6px 6px 0 #222;padding:16px 30px;display:flex;flex-direction:column;justify-content:center;font-family:NK;color:#222;z-index:5">'
+              f'<div style="font-family:Jua;font-size:36px;color:#d6281e;margin-bottom:6px">📖 {t["word"]}</div>'
+              f'<div style="font-size:31px;line-height:1.4;font-weight:500">{t["desc"]}</div></div>')
     h=h.replace('<body>','<body>'+body,1)
     p=out.replace('.png','.html'); open(p,'w').write(h)
     subprocess.run(['google-chrome','--headless=new','--no-sandbox','--disable-gpu','--hide-scrollbars','--allow-file-access-from-files','--window-size=1080,1350','--virtual-time-budget=2000',f'--screenshot={out}',f'file://{p}'],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
