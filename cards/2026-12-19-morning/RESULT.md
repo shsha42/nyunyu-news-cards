@@ -27,3 +27,7 @@
 5. anchor · 일본, 4년 만에 고친 안보문서에도 '독도는 일본 땅' (부산일보, 연합뉴스)
 
 릴스: radio(라디오), 18.6초
+
+## 게시 결과
+- 캐러셀: https://www.instagram.com/p/DhG1Jn4DSun/ (07:30 KST 실행, 성공)
+- 릴스: https://www.instagram.com/reel/DhG1Lb1hwTD/ (radio 스타일, 성공)
