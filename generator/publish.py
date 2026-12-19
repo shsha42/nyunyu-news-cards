@@ -1,7 +1,7 @@
 """카드 폴더(cards/<날짜-슬롯>)의 JPEG를 인스타그램 캐러셀로 게시.
 토큰은 환경의 Network secret(graph.facebook.com, Authorization 헤더)이 자동으로 붙인다.
 사용: python3 publish.py <카드폴더> [--dry-run] [--reel-only] [--no-reel]
-카드 폴더에 reel.mp4가 있으면 캐러셀 게시 뒤 릴스도 올린다(캡션: reel_caption.txt, 없으면 caption.txt 헤드라인으로 자동 작성).
+카드 폴더에 reel.mp4가 있으면 캐러셀 게시 뒤 릴스도 올린다(share_to_feed=false: 릴스 탭에만 보이고 프로필 그리드엔 안 뜸. 캡션: reel_caption.txt, 없으면 caption.txt 헤드라인으로 자동 작성).
 --reel-only: 캐러셀은 건너뛰고 릴스만 (릴스만 실패했을 때 다시 올리기용)
 --reel-check: 릴스 컨테이너만 만들어 인스타가 영상을 받아들이는지 확인 (게시는 안 함)
 """
@@ -37,7 +37,7 @@ def reel_caption(folder):
     cap = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read()
     heads = [l for l in cap.splitlines() if "\u20e3" in l]
     first = cap.strip().splitlines()[0]
-    return "\n".join([first, ""] + heads + ["", "📌 자세한 설명은 프로필(@nyunyu.news)에서 이 릴스 바로 옆 카드 게시물을 확인하세요!", "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요.", "", "#뉴스 #오늘의뉴스 #뉴스요약 #릴스 #뉴뉴"])
+    return "\n".join([first, ""] + heads + ["", "📌 자세한 설명은 프로필(@nyunyu.news) 게시물에서 같은 회차 카드를 확인하세요!", "※ 기사 내용을 바탕으로 뉴뉴가 쉽게 다시 정리했어요.", "", "#뉴스 #오늘의뉴스 #뉴스요약 #릴스 #뉴뉴"])
 
 def publish_reel(folder, dry, check_only=False):
     rel = os.path.relpath(os.path.abspath(folder), os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -49,7 +49,8 @@ def publish_reel(folder, dry, check_only=False):
     cap = reel_caption(folder)
     print("릴스 영상:", url); print("릴스 캡션:\n" + cap)
     if dry: return None
-    cid = call(f"{IG_ID}/media", {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "true"}, "POST")["id"]
+    # share_to_feed=false: 릴스 탭에만 올리고 프로필 그리드엔 안 보이게 (12/19 사용자 요청)
+    cid = call(f"{IG_ID}/media", {"media_type": "REELS", "video_url": url, "caption": cap, "share_to_feed": "false"}, "POST")["id"]
     for _ in range(60):  # 영상 처리는 몇 분 걸릴 수 있음
         st = call(cid, {"fields": "status_code,status"})
         if st.get("status_code") == "FINISHED": break
