@@ -31,3 +31,7 @@
 
 ## 릴스
 gacha(뉴스 뽑기) 스타일, 18.9초.
+
+## 게시 결과 (07:30 KST)
+- 캐러셀: https://www.instagram.com/p/DhJZ8KinlqY/
+- 릴스(gacha, 릴스 탭만): https://www.instagram.com/reel/DhJZ91GBLBm/
