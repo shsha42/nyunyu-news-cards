@@ -29,3 +29,6 @@
 릴스: note(노트 필기) 스타일, 18.1초
 
 ## 게시
+- 18:00 KST 정시 게시 성공
+- 캐러셀: https://www.instagram.com/p/DhH9Q29DR6Z/
+- 릴스(note 스타일, share_to_feed=false): https://www.instagram.com/reel/DhH9S0LBfMB/
