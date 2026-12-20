@@ -27,3 +27,12 @@
 ## 카드·릴스
 - 스타일: anchor · push · search · quiz · number (직전 회차 timeline·postit·receipt·fourcut·search와 search만 겹침)
 - 릴스: anchor 스타일, 17.9초
+
+## 게시 결과 (07:30 KST 정시)
+- 캐러셀: https://www.instagram.com/p/DhL-vK7DOBR/
+- 릴스(anchor, 릴스 탭 전용): https://www.instagram.com/reel/DhL-xz_KSpJ/
+1. 이 대통령 "청와대, 임기 안에 세종으로" (JTBC, 시대신문)
+2. 대학 30여 곳 총학, 23일 국회로 행진 (한겨레, 조선일보)
+3. 롯데리아 매장 탈의실 7년 불법촬영 의혹 (이데일리, 한겨레)
+4. 오늘 아침 서울 영하 4도, 강원 산지 폭설 (아이뉴스24, 강원도민일보)
+5. 60세 되자 상용근로자 22.1% 줄어, 정년연장 고민 (전자신문/연합뉴스 분석)
