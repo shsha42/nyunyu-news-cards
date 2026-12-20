@@ -24,3 +24,7 @@
 
 문맥 점검 완료: 5번 설명이 상자를 넘쳐 '10거래일 연속' 디테일을 빼고 매도→하락→폐장 전 반등 여부 흐름만 남김. 1번 첫 항목 날짜 불명확 → '최근'.
 릴스: board(전광판) 스타일, 17.9초.
+
+## 게시 결과
+- 18:00 KST 캐러셀 게시: https://www.instagram.com/p/DhKiDqijd3-/
+- 릴스(board, share_to_feed=false): https://www.instagram.com/reel/DhKiGoXSCXE/
