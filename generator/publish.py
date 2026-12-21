@@ -5,7 +5,7 @@
 --reel-only: 캐러셀은 건너뛰고 릴스만 (릴스만 실패했을 때 다시 올리기용)
 --reel-check: 릴스 컨테이너만 만들어 인스타가 영상을 받아들이는지 확인 (게시는 안 함)
 """
-import json, sys, time, glob, os, urllib.request, urllib.parse
+import re, json, sys, time, glob, os, urllib.request, urllib.parse
 IG_ID = "17841459955798719"
 import subprocess
 SHA = subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
@@ -69,6 +69,8 @@ def main(folder, dry):
     rel = os.path.relpath(os.path.abspath(folder), os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     imgs = sorted(glob.glob(os.path.join(folder, "*.jpg")))
     caption = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read().strip()
+    # 12/21 사용자 요청: "👉 나한테는:" 줄은 게시물에 넣지 않는다(caption.txt에 남아 있어도 뺀다).
+    caption = "\n".join(l for l in caption.split("\n") if not re.match(r"\s*👉\s*나한테는", l))
     urls = [REPO_RAW + rel + "/" + os.path.basename(p) for p in imgs]
     for u in urls:  # 공개 주소에서 열리는지 먼저 확인
         urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30)

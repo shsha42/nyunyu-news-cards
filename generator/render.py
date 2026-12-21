@@ -1,4 +1,4 @@
-import json, subprocess, sys, os, html
+import json, subprocess, sys, os, html, re
 HERE=os.path.dirname(os.path.abspath(__file__))
 HEAD="""<html><head><meta charset="utf-8"><style>
 @font-face{font-family:'Jua';src:url('file://{HERE}/fonts/Jua-Regular.ttf')}
@@ -234,12 +234,21 @@ def qna(d):
     qa=''.join(f'<div class="q"><span>Q</span>{x["q"]}</div><div class="a"><div class="av">{M(Y,x.get("face"),84)}</div><div class="t">{x["a"]}</div></div>' for x in d["items"])
     return css,f'<div class="tag">{d["slot"]} · 뉴뉴에게 물어봐</div><div class="h">{d["title"]}</div><div class="qa">{qa}</div>'
 
+# 12/21 사용자 요청: 카드에 "👉 나한테는: …" 문구를 넣지 않는다. cards.json에 남아 있어도 렌더 전에 지운다.
+NAHANTE=re.compile(r'\s*(?:<br>\s*)*👉\s*나한테는\s*:?[^<]*(?:<br>)?')
+def strip_nahante(v):
+    if isinstance(v,str): return NAHANTE.sub('',v).rstrip()
+    if isinstance(v,list): return [strip_nahante(x) for x in v]
+    if isinstance(v,dict): return {k:strip_nahante(x) for k,x in v.items()}
+    return v
+
 STYLES=dict(fourcut=fourcut,chat=chat,meme=meme,anchor=anchor,quiz=quiz,number=number,timeline=timeline,diary=diary,push=push,forecast=forecast,receipt=receipt,search=search,postit=postit,qna=qna)
 def render(d,out):
     global MOOD
     if d.get('mood') not in MOODS:
         sys.exit(f"{d.get('file')}: mood 필드가 필요해요 (bright / serious / sad 중 하나)")
     MOOD=d['mood']
+    d=strip_nahante(d)
     css,body=STYLES[d['style']](d)
     h=HEAD.replace('{CSS}',css).replace('{FS}',d.get('footstyle','')).replace('{SRC}',d['source']).replace('{PAGE}',d['page']).replace('{HERE}',HERE).replace('{LABEL}',('<div class="sample">'+d['watermark']+'</div>') if d.get('watermark') else '').replace('</div>{BODY}','')
     if d.get('term'):  # 📖 용어·배경 설명 상자 (12/17 사용자 요청: 카드 안에 설명 더 넣기)
