@@ -23,3 +23,14 @@
 - 4번: 기사에 없는 표현이 따옴표에 들어가 있어 따옴표를 빼고 "취임 직후 지시했는데"로 고침.
 - 5번: 집회로 끝나 결말이 없어 "파면 여부는 헌법재판소가 결정"을 넣음.
 - render.py: 손글씨 폰트(Gaegu)를 불러오지 않아 diary·postit 글씨가 명조체로 나오던 것을 고침.
+
+## 게시 결과 (12/22 18:00 KST)
+- 캐러셀(18:00:29): https://www.instagram.com/p/DhPrnWkGOlv/ (5장, 캡션 확인)
+- 릴스(18:06:17, note 노트 필기 스타일, 19.0초, share_to_feed=false): https://www.instagram.com/reel/DhPsOx9seQ7/
+- 특이사항: 캐러셀 게시 중 API가 403 "Application request limit reached"(code 4, subcode 2207051, "행동이 차단되었습니다")를 돌려줘 publish.py가 멈췄지만, 계정 조회 결과 캐러셀은 이미 올라가 있었음. 중복을 피하려고 다시 올리지 않고, 5분 뒤 `--reel-only`로 릴스만 올림.
+- 뉴스 5개
+  1. 내년 혼인신고 부부에 100만 원 지원 (매경이코노미, 대전일보) — quiz
+  2. 대통령 "전월세 씨 안 말랐다, 물량 늘어" (매일신문, 연합뉴스TV) — postit
+  3. 코스피 2.21% 급락 (디지털데일리, SBS Biz) — forecast
+  4. 퇴직금 피하려 364일 계약, 공공부문 24곳 (한겨레, 디지털타임스) — diary
+  5. 민주당서 첫 "대법원장 탄핵 철회" 주장 (JTBC, 더팩트, 여성신문) — timeline
