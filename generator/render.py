@@ -2,6 +2,7 @@ import json, subprocess, sys, os, html, re
 HERE=os.path.dirname(os.path.abspath(__file__))
 HEAD="""<html><head><meta charset="utf-8"><style>
 @font-face{font-family:'Jua';src:url('file://{HERE}/fonts/Jua-Regular.ttf')}
+@font-face{font-family:'Gaegu';src:url('file://{HERE}/fonts/Gaegu-Bold.ttf')}
 @font-face{font-family:'NK';src:url('file://{HERE}/fonts/NotoSansKR.ttf');font-weight:100 900}
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:'NK';word-break:keep-all}
