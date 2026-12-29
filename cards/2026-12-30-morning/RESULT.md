@@ -28,3 +28,8 @@ hot_news.py `--slot morning` (12/29 18:00 이후 기사, 12/30 07:05 KST 집계)
 5. 한국인이라 자랑스럽다 90.2%, 역대 최고 (대전일보, 디지털데일리, 디지털타임스)
 
 릴스 스타일: anchor(뉴스 앵커)
+
+## 게시 결과 (12/30 07:30 KST)
+- 카드(07:30:30): https://www.instagram.com/p/DhjJ4KUj8GS/
+- 릴스(07:38:34, anchor): https://www.instagram.com/reel/DhjKwdJhEtS/
+- 캐러셀 응답에 403(code 4, subcode 2207051 "행동이 차단되었습니다")이 왔지만 계정 조회 결과 실제로는 게시됨(10회 연속). 다시 올리지 않고 8분 뒤 `--reel-only`로 릴스만 올림.
