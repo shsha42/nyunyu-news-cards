@@ -23,3 +23,8 @@ hot_news.py `--slot evening` (12/29 07:30 이후 기사, 17:35 KST 집계) 정�
 5. 계곡 불법시설 정비, 일자리로 잇는다 (매경이코노미, SBS Biz) · fourcut
 
 릴스 스타일: board(전광판)
+
+## 게시 결과
+- 카드: https://www.instagram.com/p/DhhtNquiZKM/ (18:00 KST)
+- 릴스: https://www.instagram.com/reel/DhhuL75zPIr/ (18:09 KST)
+- 캐러셀 게시 응답에 403(code 4, subcode 2207051 "행동이 차단되었습니다")이 왔지만 실제로는 게시됨. 8분 뒤 `--reel-only`로 릴스 게시 성공.
