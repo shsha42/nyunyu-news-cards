@@ -25,3 +25,8 @@ hot_news.py `--slot evening` (12/30 07:30 이후 기사, 17:37 KST 집계) 정�
 5. 전주 얼굴 없는 천사, 27년째 9천만 원 (노컷뉴스, 세계일보, 디지털타임스)
 
 릴스 스타일: chat(단톡방)
+
+## 게시 결과 (12/30 18:00 KST)
+- 카드(18:00:52): https://www.instagram.com/p/DhkSArQHb2Q/
+- 릴스(18:08:38, chat): https://www.instagram.com/reel/DhkS21mCSyx/
+- 캐러셀 응답에 403(code 4, subcode 2207051 "행동이 차단되었습니다")이 왔지만 계정 조회 결과 실제로는 게시됨(11회 연속). 다시 올리지 않고 8분 뒤 `--reel-only`로 릴스만 올림.
