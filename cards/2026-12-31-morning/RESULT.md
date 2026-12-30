@@ -26,3 +26,8 @@ hot_news.py `--slot morning` (12/30 18:00 이후 기사, 12/31 07:05 KST 집계)
 5. 부모님 모시면 연 60만 원, 제천 효도수당 (머니투데이, 서울경제, 문화일보)
 
 릴스 스타일: radio(라디오)
+
+## 게시 결과 (12/31 07:30 KST)
+- 카드(07:30:29): https://www.instagram.com/p/DhlurA2AMMi/
+- 릴스(07:38:34, radio): https://www.instagram.com/reel/DhlvjIezYNd/
+- 캐러셀 응답에 403(code 4, subcode 2207051 "행동이 차단되었습니다")이 왔지만 계정 조회 결과 실제로는 게시됨(12회 연속). 다시 올리지 않고 8분 뒤 `--reel-only`로 릴스만 올림.
